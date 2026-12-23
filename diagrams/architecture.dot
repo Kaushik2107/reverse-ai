@@ -1,0 +1,76 @@
+digraph ReVerse {
+  graph [rankdir=TB, bgcolor="#F5F7FB", pad=0.32, nodesep=0.32, ranksep=0.52,
+    fontname="DejaVu Sans", fontsize=25, labelloc=t, labeljust=l,
+    label="ReVerse AI  |  Autonomous Software Investigation\nTarget architecture • authorization, bounded reasoning, deterministic evidence"];
+  node [shape=box, style="rounded,filled", fillcolor=white, color="#CBD5E1",
+    fontname="DejaVu Sans", fontsize=11, margin="0.19,0.13", penwidth=1.15];
+  edge [fontname="DejaVu Sans", fontsize=9, color="#64748B", fontcolor="#475569", arrowsize=0.68, penwidth=1.35];
+  user [label="DEVELOPER / QA\nDashboard or API", fillcolor="#172B4D", fontcolor=white, color="#172B4D"];
+  target [label="AUTHORIZED TARGET\nGit commit • approved live URL", fillcolor="#172B4D", fontcolor=white, color="#172B4D"];
+  {rank=same; user; target}
+  subgraph cluster_control {
+    label="CONTROL PLANE  /  workflow and policy"; fontname="DejaVu Sans Bold"; fontsize=15;
+    style="rounded,filled"; color="#B8C9FA"; fillcolor="#EAF0FF"; margin=18;
+    api [label="Spring Boot API\nAuth · scope grant · quotas", fillcolor="#FFFFFF"];
+    wf [label="Temporal workflow\nDurable state · cancellation · recovery"];
+    sup [label="Supervisor + dynamic DAG\nCapability allocation · risk · budgets"];
+    policy [label="Policy gate\nAdapter allowlist · scope · limits", fillcolor="#DBE6FF",color="#8BA6EF"];
+    api -> wf -> sup;
+    sup -> policy;
+    {rank=same; wf; sup; policy}
+  }
+  subgraph cluster_intel {
+    label="INTELLIGENCE PLANE  /  reverse engineering and RAG"; fontname="DejaVu Sans Bold"; fontsize=15;
+    style="rounded,filled"; color="#9AD7D1"; fillcolor="#E9F8F6"; margin=18;
+    discover [label="Discovery\nPinned snapshot / scoped observations"];
+    parse [label="AST + dependency extraction\nAPI contracts · behavior model"];
+    index [label="Hybrid knowledge index\npgvector · full-text · typed graph", fillcolor="#CFEDEA", color="#7CBDB5"];
+    rag [label="Agentic RAG\nScoped evidence retrieval · graph expansion"];
+    gateway [label="Spring AI gateway\nModel routing · consent · token budget"];
+    investigate [label="Investigation activity\nHypothesis · typed plan · oracle"];
+    discover -> parse -> index -> rag -> investigate;
+    {rank=same; discover; parse; index}
+    {rank=same; rag; gateway; investigate}
+    rag -> gateway [dir=both, constraint=false];
+    gateway -> investigate [dir=both, constraint=false];
+  }
+  subgraph cluster_exec {
+    label="EXECUTION PLANE  /  deterministic, isolated tools"; fontname="DejaVu Sans Bold"; fontsize=15;
+    style="rounded,filled"; color="#E8CB94"; fillcolor="#FFF5DF"; margin=18;
+    guard [label="Validate typed test plan\nScope and quota re-check", fillcolor="#FFF9ED"];
+    sandbox [label="Sandbox broker + worker pool\nIsolation · reset · timeouts · cleanup",fillcolor="#FDEAC4",color="#DEB56B"];
+    tools [label="Capability adapters\nStatic · API · UI · regression\nControlled concurrency / resilience"];
+    guard -> sandbox -> tools;
+    {rank=same; guard; sandbox; tools}
+  }
+  subgraph cluster_evidence {
+    label="EVIDENCE PLANE  /  proof, coverage and results"; fontname="DejaVu Sans Bold"; fontsize=15;
+    style="rounded,filled"; color="#A9D5B9"; fillcolor="#EDF8F0"; margin=18;
+    obs [label="Normalized observations\nTool output · artifact hash · trace"];
+    verify [label="Independent verification\nReplay · oracle · deduplication", fillcolor="#D6F0DF", color="#88C49C"];
+    cov [label="Coverage + risk ledger\nActual denominators · gaps · skipped"];
+    report [label="Verified findings & exports\nReproducer · regression · source refs"];
+    db [label="PostgreSQL\nDomain data · event outbox",shape=cylinder, style=filled,fillcolor="#FFFFFF"];
+    blob [label="Artifact store\nRedacted logs · test artifacts",shape=cylinder, style=filled,fillcolor="#FFFFFF"];
+    obs -> verify -> cov -> report;
+    obs -> blob;
+    cov -> db;
+    report -> db;
+    {rank=same; obs; verify; cov; report}
+    {rank=same; blob; db}
+  }
+  user -> api;
+  target -> api;
+  wf -> discover [label="discover"];
+  index -> sup [style=dashed, color="#16847B", fontcolor="#16847B", label="inventory",constraint=false];
+  policy -> investigate [label="approved task"];
+  investigate -> guard [label="typed plan"];
+  policy -> guard [style=dashed,color="#B7791F", label="enforce", constraint=false];
+  tools -> obs [label="actual results"];
+  verify -> guard [style=dashed,color="#16847B",fontcolor="#16847B",label="bounded replay",constraint=false];
+  cov -> sup [style=dashed,color="#16847B",fontcolor="#16847B",label="replan",constraint=false];
+  obs -> index [style=dashed,color="#16847B",fontcolor="#16847B",label="index evidence",constraint=false];
+  report -> api [style=dashed,color="#385DAA",fontcolor="#385DAA",label="REST / SSE",constraint=false];
+  legend [shape=plain, label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="6"><TR><TD ALIGN="LEFT"><FONT COLOR="#475569">Solid: execution / data flow</FONT></TD><TD ALIGN="LEFT"><FONT COLOR="#16847B">Dashed: control / feedback</FONT></TD><TD ALIGN="LEFT"><FONT COLOR="#475569">No untrusted target execution without approved isolation.</FONT></TD></TR></TABLE>>];
+  db -> legend [style=invis];
+}

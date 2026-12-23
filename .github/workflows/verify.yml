@@ -1,0 +1,36 @@
+name: Foundation verification
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17.7-alpine@sha256:bb377b7239d2774ac8cc76f481596ce96c5a6b5e9d141f6d0a0ee371a6e7c0f2
+        env:
+          POSTGRES_USER: reverse_ai
+          POSTGRES_PASSWORD: synthetic-ci-only
+          POSTGRES_DB: reverse_ai_test
+        ports: ['5432:5432']
+        options: --health-cmd 'pg_isready -U reverse_ai -d reverse_ai_test' --health-interval 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '23'
+      - run: sh mvnw --batch-mode clean verify
+        env:
+          DB_URL: jdbc:postgresql://localhost:5432/reverse_ai_test
+          DB_USER: reverse_ai
+          DB_PASSWORD: synthetic-ci-only
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci --ignore-scripts && npm run typecheck && npm run build
+        working-directory: frontend

@@ -1,0 +1,54 @@
+flowchart TD
+    U["Developer / QA engineer"]
+    UI["Next.js dashboard / CLI"]
+    T["Authorized Git snapshot / approved live URL"]
+    U --> UI --> API
+    T --> API
+    subgraph CP["CONTROL PLANE | policies and durable workflow"]
+        API["Spring Boot API · Auth · Scope grant · Quotas"]
+        WF["Temporal workflow · Scan state · Cancellation"]
+        SUP["Supervisor · Dynamic DAG · Agent factory"]
+        POL["Policy gate · Tool allowlist · Resource ledger"]
+        API --> WF --> SUP --> POL
+    end
+    subgraph IP["INTELLIGENCE PLANE | reverse engineering and agentic RAG"]
+        DISC["Pinned source / scoped observations · Deterministic discovery"]
+        AST["AST · Symbols · API contracts · Behavioral hypotheses"]
+        IDX["Hybrid index · pgvector + FTS · Typed graph"]
+        RAG["Scoped retrieval · Graph expansion · Evidence references"]
+        INV["Investigation activity · Structured hypothesis & test plan"]
+        LLM["Spring AI gateway · Model routing · Consent"]
+        DISC --> AST --> IDX --> RAG --> INV
+        RAG <--> LLM
+        LLM <--> INV
+    end
+    WF --> DISC
+    IDX --> SUP
+    POL --> INV
+    subgraph XP["EXECUTION PLANE | approved deterministic tools"]
+        GP["Validate plan & oracle · Recheck scope and limits"]
+        SB["Sandbox broker · Restricted worker pool · Reset / cleanup"]
+        TOOL["Static / API / browser / regression / controlled performance-resilience adapters"]
+        GP --> SB --> TOOL
+    end
+    INV --> GP
+    POL -. "enforced" .-> GP
+    subgraph EP["EVIDENCE PLANE | trustworthy output"]
+        OBS["Normalized observation · Trace · Artifact · Provenance"]
+        VER["Independent verification · Replay · Deduplicate"]
+        COV["Coverage & risk ledger · Unverified / skipped reasons"]
+        REP["Findings · Reproducers · Regression artifacts · Export"]
+        PG[("PostgreSQL domain data · event outbox")]
+        BLOB[("Artifact store · redacted logs and test files")]
+        OBS --> VER --> COV --> REP
+        OBS --> BLOB
+        COV --> PG
+        VER --> PG
+        REP --> PG
+    end
+    TOOL --> OBS
+    VER -. "replay via same policy" .-> GP
+    COV -. "bounded replanning" .-> SUP
+    OBS -. "indexed evidence" .-> IDX
+    REP --> API
+    API -. "SSE / REST results" .-> UI
