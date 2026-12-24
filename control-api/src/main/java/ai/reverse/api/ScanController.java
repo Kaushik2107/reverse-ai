@@ -16,16 +16,17 @@ import io.temporal.client.WorkflowClient;
 @RestController
 @RequestMapping("/api/v1")
 class ScanController {
-    private final JdbcTemplate db; private final FixturePolicy fixtures; private final ObjectProvider<WorkflowClient> temporal;private final com.fasterxml.jackson.databind.ObjectMapper json;private final RuntimeFixturePolicy runtime;
-    ScanController(JdbcTemplate db,FixturePolicy fixtures,ObjectProvider<WorkflowClient> temporal,com.fasterxml.jackson.databind.ObjectMapper json,RuntimeFixturePolicy runtime) {this.db=db;this.fixtures=fixtures;this.temporal=temporal;this.json=json;this.runtime=runtime;}
-    record Grant(@NotBlank String fixture,@Pattern(regexp="[0-9a-f]{40}") @NotNull String commit,@Pattern(regexp="STATIC_ONLY|TRUSTED_FIXTURE|TRUSTED_WEB") String executionProfile) {}
-    record Start(@NotNull UUID scopeGrantId,@Pattern(regexp="STATIC_ONLY|TRUSTED_FIXTURE|TRUSTED_WEB") String profile) {}
+    private final JdbcTemplate db; private final FixturePolicy fixtures; private final ObjectProvider<WorkflowClient> temporal;private final com.fasterxml.jackson.databind.ObjectMapper json;private final RuntimeFixturePolicy runtime;private final QaFixturePolicy qa;
+    ScanController(JdbcTemplate db,FixturePolicy fixtures,ObjectProvider<WorkflowClient> temporal,com.fasterxml.jackson.databind.ObjectMapper json,RuntimeFixturePolicy runtime,QaFixturePolicy qa) {this.db=db;this.fixtures=fixtures;this.temporal=temporal;this.json=json;this.runtime=runtime;this.qa=qa;}
+    record Grant(@NotBlank String fixture,@Pattern(regexp="[0-9a-f]{40}") @NotNull String commit,@Pattern(regexp="STATIC_ONLY|TRUSTED_FIXTURE|TRUSTED_WEB|TRUSTED_QA") String executionProfile) {}
+    record Start(@NotNull UUID scopeGrantId,@Pattern(regexp="STATIC_ONLY|TRUSTED_FIXTURE|TRUSTED_WEB|TRUSTED_QA") String profile) {}
     @PostMapping("/projects/{project}/scope-grants") @ResponseStatus(HttpStatus.CREATED)
     Map<String,Object> grant(@AuthenticationPrincipal Security.Identity user,@PathVariable UUID project,@Valid @RequestBody Grant grant) {
         admin(user); project(user,project);
         try { fixtures.gitDirectory(grant.fixture()); } catch(Exception denied) { throw new ResponseStatusException(HttpStatus.FORBIDDEN); }
         String profile=grant.executionProfile()==null?"STATIC_ONLY":grant.executionProfile();
-        if(!profile.equals("STATIC_ONLY"))authorizeRuntime(grant.fixture(),grant.commit(),profile.equals("TRUSTED_WEB"));
+        if(profile.equals("TRUSTED_QA"))authorizeQa(grant.fixture(),grant.commit());
+        else if(!profile.equals("STATIC_ONLY"))authorizeRuntime(grant.fixture(),grant.commit(),profile.equals("TRUSTED_WEB"));
         UUID id=UUID.randomUUID();
         db.update("insert into scope_grants(id,tenant_id,project_id,proof_reference,state,expires_at,fixture,commit_sha,execution_profile) values (?,?,?,'OPERATOR_APPROVED_FIXTURE_ROOT','APPROVED',?,?,?,?)",
             id,user.tenant,project,java.sql.Timestamp.from(Instant.now().plusSeconds(3600)),grant.fixture(),grant.commit(),profile);
@@ -46,10 +47,12 @@ class ScanController {
         Integer count=db.queryForObject("select count(*) from scope_grants where tenant_id=? and project_id=? and id=? and state='APPROVED' and expires_at>now()",Integer.class,user.tenant,project,start.scopeGrantId());
         if(count!=1) throw new ResponseStatusException(HttpStatus.FORBIDDEN);
         RuntimeFixturePolicy.Manifest manifest=null;
+        QaFixturePolicy.Manifest qaManifest=null;
         if(!profile.equals("STATIC_ONLY")){
             var grant=db.queryForMap("select fixture,commit_sha,execution_profile from scope_grants where tenant_id=? and id=?",user.tenant,start.scopeGrantId());
             if(!profile.equals(grant.get("execution_profile")))throw new ResponseStatusException(HttpStatus.FORBIDDEN);
-            manifest=authorizeRuntime((String)grant.get("fixture"),((String)grant.get("commit_sha")).strip(),profile.equals("TRUSTED_WEB"));
+            if(profile.equals("TRUSTED_QA"))qaManifest=authorizeQa((String)grant.get("fixture"),((String)grant.get("commit_sha")).strip());
+            else manifest=authorizeRuntime((String)grant.get("fixture"),((String)grant.get("commit_sha")).strip(),profile.equals("TRUSTED_WEB"));
         }
         if(db.queryForObject("select count(*) from scans where tenant_id=? and status not in ('COMPLETED','PARTIAL','CANCELLED','FAILED')",Integer.class,user.tenant)>=2)
             throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS);
@@ -58,6 +61,10 @@ class ScanController {
         if(manifest!=null)try{
             boolean web=profile.equals("TRUSTED_WEB");var frozen=new LinkedHashMap<String,Object>(Map.of("profile",profile,"imageId",manifest.imageId(),"capability",web?"booking.web.v1":manifest.capability(),"maxWallSeconds",web?900:420,"runtimeAttempts",web?7:3,"policy",manifest.policy(),"toolVersion",manifest.toolVersion(),"sourceCommit",manifest.sourceCommit()));
             if(web){frozen.put("browserImageId",manifest.browserImageId());frozen.put("advisoryImageId",manifest.advisoryImageId());}
+            db.update("update scans set configuration=configuration || ?::jsonb where id=?",json.writeValueAsString(frozen),id);
+        }catch(com.fasterxml.jackson.core.JsonProcessingException invalid){throw new IllegalStateException(invalid);}
+        if(qaManifest!=null)try{
+            var frozen=Map.of("profile","TRUSTED_QA","imageId",qaManifest.imageId(),"proxyImageId",qaManifest.proxyImageId(),"sourceCommit",qaManifest.sourceCommit(),"policy",qaManifest.policy(),"capability",qaManifest.capability(),"runtimeAttempts",2,"maxWallSeconds",600,"toolVersion","k6/2.4.0;toxiproxy/2.13.0;jacoco/0.8.16;pitest/1.31.1;otel/1.49.0");
             db.update("update scans set configuration=configuration || ?::jsonb where id=?",json.writeValueAsString(frozen),id);
         }catch(com.fasterxml.jackson.core.JsonProcessingException invalid){throw new IllegalStateException(invalid);}
         db.update("update scans set configuration_fingerprint=encode(sha256(convert_to(configuration::text,'UTF8')),'hex') where id=?",id);
@@ -90,7 +97,8 @@ class ScanController {
         var client=temporal.getIfAvailable();
         if(client!=null) { try {
             String profile=db.queryForObject("select configuration->>'profile' from scans where id=?",String.class,id);
-            if("TRUSTED_WEB".equals(profile))client.newWorkflowStub(WebScanWorkflow.class,"scan-"+id).cancel();
+            if("TRUSTED_QA".equals(profile))client.newWorkflowStub(QaScanWorkflow.class,"scan-"+id).cancel();
+            else if("TRUSTED_WEB".equals(profile))client.newWorkflowStub(WebScanWorkflow.class,"scan-"+id).cancel();
             else if("TRUSTED_FIXTURE".equals(profile))client.newWorkflowStub(RuntimeScanWorkflow.class,"scan-"+id).cancel();
             else client.newWorkflowStub(ScanWorkflow.class,"scan-"+id).cancel();
         }catch(RuntimeException retryLater) { /* persisted cancellation survives worker outage */ } }
@@ -121,11 +129,12 @@ class ScanController {
     }
     @GetMapping("/scans/{id}/coverage") Map<String,Object> coverage(@AuthenticationPrincipal Security.Identity user,@PathVariable UUID id) {
         scan(user,id);
+        var measured=decodeEvidence(db.queryForList("select attempt,(observation->'observation')::text as evidence,observation->>'rawArtifactId' as artifact_id,observation->>'rawArtifactHash' as artifact_hash from runtime_attempts where tenant_id=? and scan_id=? and attempt in ('QA_1','QA_2') and observation->'observation'->'coverage' is not null order by attempt",user.tenant,id));
         return Map.of("staticFiles",db.queryForMap("select count(*) as discovered,count(*) filter(where evidence->>'status'='PARSED') as parsed,count(*) filter(where evidence->>'status' in ('PARSE_FAILED','INVALID_UTF8')) as parse_failed,count(*) filter(where evidence->>'status' in ('UNSUPPORTED_LANGUAGE','UNSUPPORTED_GIT_MODE')) as unsupported from scan_files where tenant_id=? and scan_id=?",user.tenant,id),
-            "runtimeCoverage",Map.of("instrumentedLineBranchStatus","NOT_RUN","reason","No JaCoCo instrumentation yet","attempts",db.queryForObject("select count(*) from runtime_attempts where tenant_id=? and scan_id=?",Integer.class,user.tenant,id),
+            "runtimeCoverage",Map.of("instrumentedLineBranchStatus",measured.isEmpty()?"NOT_RUN":"OBSERVED","reason",measured.isEmpty()?"No completed instrumented attempt":"JaCoCo counters for the explicitly listed QA fixture classes only","attempts",db.queryForObject("select count(*) from runtime_attempts where tenant_id=? and scan_id=?",Integer.class,user.tenant,id),
                 "knownPlannedAttempts",db.queryForObject("select coalesce((configuration->>'runtimeAttempts')::int,0) from scans where tenant_id=? and id=?",Integer.class,user.tenant,id),
                 "attemptKinds",db.queryForList("select attempt,case when observation->>'status'='TOOL_ERROR' then 'TOOL_ERROR' else 'OBSERVED' end as status from runtime_attempts where tenant_id=? and scan_id=? order by attempt",user.tenant,id),
-                "applicableContract","Only the selected pinned fixture contracts and reported DOM rules; no universal behavioral coverage"),"scope","Persisted files and explicit contract attempts only; not code line/branch coverage");
+                "applicableContract","Only the selected pinned fixture contracts and reported DOM rules; no universal behavioral coverage"),"qaMeasurements",measured,"scope","Static inventory and explicit attempts; instrumented counters apply only to named classes in QA measurements");
     }
     @GetMapping("/scans/{id}/runtime-regression") Map<String,Object> regression(@AuthenticationPrincipal Security.Identity user,@PathVariable UUID id) {
         scan(user,id);var rows=decodeEvidence(db.queryForList("select id,plan::text as evidence,plan_hash from runtime_regressions where tenant_id=? and scan_id=?",user.tenant,id));
@@ -139,7 +148,8 @@ class ScanController {
             Map.of("id","retrieval.hybrid.v1","status","CONDITIONAL","reason","Requires opt-in pgvector schema, local BGE-M3 and indexed vectors; quality gate remains open"),
             Map.of("id","agent.plan.v1","status","CONDITIONAL","reason","Requires explicit external-source consent, configured free provider quota and matching evidence; execution additionally requires Temporal"),
             Map.of("id","booking.quantity.v1","status",runtime.available()?"CONDITIONAL":"UNAVAILABLE","reason","Only the bundled pinned image, explicit TRUSTED_FIXTURE grant and enabled local Docker worker; no arbitrary target runtime"),
-            Map.of("id","booking.web.v1","status",runtime.webAvailable()?"CONDITIONAL":"UNAVAILABLE","reason","Explicit TRUSTED_WEB grant and pinned owned browser/schema/advisory images only; generic live URLs remain unsupported"));
+            Map.of("id","booking.web.v1","status",runtime.webAvailable()?"CONDITIONAL":"UNAVAILABLE","reason","Explicit TRUSTED_WEB grant and pinned owned browser/schema/advisory images only; generic live URLs remain unsupported"),
+            Map.of("id","booking.qa.v1","status",qa.available()?"CONDITIONAL":"UNAVAILABLE","reason","Explicit TRUSTED_QA grant, pinned owned fixture/proxy and bounded private Docker network only; no production load"));
     }
     private void project(Security.Identity user,UUID id) {if(db.queryForObject("select count(*) from projects where tenant_id=? and id=?",Integer.class,user.tenant,id)!=1)throw new ResponseStatusException(HttpStatus.NOT_FOUND);}
     private List<Map<String,Object>> decodeEvidence(List<Map<String,Object>> rows) {
@@ -149,5 +159,8 @@ class ScanController {
     private void admin(Security.Identity user) {if(user.getAuthorities().stream().noneMatch(a->a.getAuthority().equals("ROLE_ADMIN")))throw new ResponseStatusException(HttpStatus.FORBIDDEN);}
     private RuntimeFixturePolicy.Manifest authorizeRuntime(String fixture,String commit,boolean web) {
         try{return web?runtime.authorizeWeb(fixture,commit):runtime.authorize(fixture,commit);}catch(IllegalArgumentException denied){throw new ResponseStatusException(HttpStatus.FORBIDDEN);}catch(IllegalStateException unavailable){throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE);}
+    }
+    private QaFixturePolicy.Manifest authorizeQa(String fixture,String commit){
+        try{return qa.authorize(fixture,commit);}catch(IllegalArgumentException denied){throw new ResponseStatusException(HttpStatus.FORBIDDEN);}catch(IllegalStateException unavailable){throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE);}
     }
 }

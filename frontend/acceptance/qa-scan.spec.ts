@@ -1,0 +1,38 @@
+import {test,expect} from '@playwright/test';
+import {createHash} from 'node:crypto';
+
+test('owned QA scan displays measured counters and downloads its actual evidence',async({page})=>{
+  test.setTimeout(180000);
+  const username=process.env.APP_BOOTSTRAP_USERNAME,password=process.env.APP_BOOTSTRAP_PASSWORD,commit=process.env.QA_FIXTURE_COMMIT;
+  if(!username||!password||!commit)throw new Error('Explicit QA acceptance requires built owned QA tools and private operator');
+  await page.goto('/');
+  await page.getByLabel('Username',{exact:true}).fill(username);await page.getByLabel('Password',{exact:true}).fill(password);
+  await page.getByRole('button',{name:'Sign in',exact:true}).click();
+  await expect(page.getByRole('button',{name:'Sign out of this tab'})).toBeVisible();
+  await page.getByLabel('Project name',{exact:true}).fill(`Measured QA acceptance ${Date.now()}`);
+  await page.getByRole('button',{name:'Create project',exact:true}).click();
+  await expect(page.getByRole('combobox',{name:'Project',exact:true})).toHaveValue(/[0-9a-f-]{36}/);
+  await page.getByLabel('Approved fixture name').fill('qa_booking');await page.getByLabel('Exact commit SHA').fill(commit);
+  await page.getByLabel('Authorize owned QA fixture concurrency, load and recovery measurements').check();
+  await page.getByRole('button',{name:'Start scan',exact:true}).click();
+  await expect(page.getByText('Status: COMPLETED',{exact:true})).toBeVisible({timeout:140000});
+  await page.getByRole('button',{name:'Load measured QA evidence',exact:true}).click();
+  const evidence=page.getByRole('region',{name:'Measured QA evidence'});
+  await expect(evidence.getByRole('heading',{name:'QA_1',exact:true})).toBeVisible();
+  await expect(evidence.getByRole('heading',{name:'QA_2',exact:true})).toBeVisible();
+  await expect(evidence.getByText('Concurrent requests: 20; remaining seats: 0; invariant: MET.',{exact:true})).toHaveCount(2);
+  await expect(evidence.getByRole('table')).toHaveCount(2);
+  await expect(page.getByRole('heading',{name:'Findings (0)',exact:true})).toBeVisible();
+  const pending=page.waitForEvent('download');await evidence.getByRole('button',{name:'Download QA_1 evidence',exact:true}).click();
+  const stream=await(await pending).createReadStream();const parts:Buffer[]=[];for await(const chunk of stream)parts.push(Buffer.from(chunk));
+  const actual=JSON.parse(Buffer.concat(parts).toString());
+  const expectedHash=await evidence.getByRole('article').filter({has:page.getByRole('heading',{name:'QA_1',exact:true})}).locator('code').textContent();
+  expect(createHash('sha256').update(Buffer.concat(parts)).digest('hex')).toBe(expectedHash);
+  expect(actual.oracle.id).toBe('booking.qa.v1');expect(actual.observations.concurrency.invariantMet).toBe(true);
+  expect(actual.coverageXml).toContain('ai/reverse/fixture/SeatLedger');expect(actual.mutationsXml).toContain('<mutation ');
+  expect(actual.traces.spans.length).toBeGreaterThan(20);
+  const exportPending=page.waitForEvent('download');await page.getByRole('button',{name:'Export JSON',exact:true}).click();
+  const exportStream=await(await exportPending).createReadStream();const exported:Buffer[]=[];for await(const chunk of exportStream)exported.push(Buffer.from(chunk));
+  const report=JSON.parse(Buffer.concat(exported).toString());expect(report.runtimeAttempts).toHaveLength(2);expect(report.artifacts).toHaveLength(2);
+  await page.getByRole('button',{name:'Sign out of this tab'}).click();await expect(evidence).toHaveCount(0);
+});

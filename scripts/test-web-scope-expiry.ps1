@@ -1,7 +1,10 @@
+param([ValidateSet('TRUSTED_WEB','TRUSTED_QA')][string]$Profile='TRUSTED_WEB')
 $ErrorActionPreference='Stop'
 . "$PSScriptRoot/environment.ps1"
 $repoRoot=Split-Path $PSScriptRoot -Parent
-$manifest=Get-Content "$repoRoot/.tools/runtime-images.json" -Raw|ConvertFrom-Json
+$kind=if($Profile -eq 'TRUSTED_QA'){'qa'}else{'web'}
+$manifestPath=if($Profile -eq 'TRUSTED_QA'){'qa-images.json'}else{'runtime-images.json'}
+$manifest=Get-Content "$repoRoot/.tools/$manifestPath" -Raw|ConvertFrom-Json
 Get-Content "$repoRoot/.env" | ForEach-Object {if($_ -match '^([A-Z_]+)=(.*)$'){[Environment]::SetEnvironmentVariable($Matches[1],$Matches[2],'Process')}}
 $auth=[Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($env:APP_BOOTSTRAP_USERNAME+':'+$env:APP_BOOTSTRAP_PASSWORD))
 $session=Invoke-RestMethod http://127.0.0.1:8080/api/v1/session -Headers @{Authorization="Basic $auth"} -SessionVariable browserSession
@@ -51,10 +54,10 @@ function Assert-Cleaned([string]$scan){
     $networks=@(docker network ls --filter "name=reverse-fixture-$scan" --format '{{.Name}}')
     if($containers.Count -ne 0 -or $networks.Count -ne 0){throw 'Runtime cleanup left resources'}
 }
-$project=Invoke-RuntimeApi projects @{name='Owned web expiry acceptance'}
-$grant=Invoke-RuntimeApi "projects/$($project.id)/scope-grants" @{fixture=$manifest.fixture;commit=$manifest.sourceCommit;executionProfile='TRUSTED_WEB'}
+$project=Invoke-RuntimeApi projects @{name="Owned $kind expiry acceptance"}
+$grant=Invoke-RuntimeApi "projects/$($project.id)/scope-grants" @{fixture=$manifest.fixture;commit=$manifest.sourceCommit;executionProfile=$Profile}
 $headers['Idempotency-Key']=[Guid]::NewGuid().ToString()
-$scan=Invoke-RuntimeApi "projects/$($project.id)/scans" @{scopeGrantId=$grant.id;profile='TRUSTED_WEB'}
+$scan=Invoke-RuntimeApi "projects/$($project.id)/scans" @{scopeGrantId=$grant.id;profile=$Profile}
 $running=$false
 for($attempt=0;$attempt -lt 80;$attempt++){
     if(@(docker ps --filter "name=reverse-fixture-$($scan.id)" --format '{{.Names}}').Count -gt 0){$running=$true;break}
@@ -67,11 +70,11 @@ $grantId=[Guid]$grant.id
 $updated=docker compose exec -T postgres psql -U reverse_ai -d reverse_ai_e2e -Atc "update scope_grants set expires_at=now()-interval '1 second' where id='$grantId'::uuid"
 if($LASTEXITCODE -ne 0){throw 'Could not expire the synthetic test grant'}
 $state=Wait-Runtime $scan.id
-if($state.status -notin @('PARTIAL','FAILED') -or $state.error_code -notin @('SCOPE_DENIED','WEB_SCOPE_OR_CANCELLED')){throw 'Expired execution scope was not denied'}
+if($state.status -notin @('PARTIAL','FAILED') -or $state.error_code -notin @('SCOPE_DENIED','WEB_SCOPE_OR_CANCELLED','QA_SCOPE_OR_CANCELLED')){throw 'Expired execution scope was not denied'}
 Assert-Cleaned $scan.id
 $report=Invoke-RuntimeApi "scans/$($scan.id)/export"
 if(@($report.findings|Where-Object {$_.evidence.issue.status -eq 'VERIFIED'}).Count -gt 0){throw 'Expiry produced an unsupported verified finding'}
 $headers['Idempotency-Key']=[Guid]::NewGuid().ToString()
-Invoke-RuntimeApi "projects/$($project.id)/scans" @{scopeGrantId=$grant.id;profile='TRUSTED_WEB'} 403
-@{timestamp=[DateTimeOffset]::UtcNow.ToString('o');scanId=$scan.id;status=$state.status;errorCode=$state.error_code;resourcesCleaned=$true;verifiedFindings=0;newStartDenied=403;scope='Synthetic disposable E2E grant only'}|ConvertTo-Json|Set-Content "$repoRoot/.tools/web-scope-expiry.json"
+Invoke-RuntimeApi "projects/$($project.id)/scans" @{scopeGrantId=$grant.id;profile=$Profile} 403
+@{timestamp=[DateTimeOffset]::UtcNow.ToString('o');scanId=$scan.id;status=$state.status;errorCode=$state.error_code;resourcesCleaned=$true;verifiedFindings=0;newStartDenied=403;scope='Synthetic disposable E2E grant only'}|ConvertTo-Json|Set-Content "$repoRoot/.tools/$kind-scope-expiry.json"
 Write-Host 'Active scope expiry denied execution, cleaned resources, preserved inconclusive state and blocked a new start.'

@@ -1,0 +1,12 @@
+{
+  "id":"booking.qa.v1",
+  "version":"1",
+  "oracleQuality":"DOCUMENTED_CONTRACT",
+  "capacity":10,
+  "concurrentRequests":20,
+  "parallelism":4,
+  "load":{"ratePerSecond":10,"durationSeconds":5,"maxVUs":2,"p95ObjectiveMilliseconds":1000,"failureRateObjective":0},
+  "resilience":{"latencyMilliseconds":5000,"clientTimeoutMilliseconds":200,"recoveryObjectiveMilliseconds":2000},
+  "coverageScope":["ai.reverse.fixture.SeatLedger"],
+  "traceScope":"explicit QA client spans; not automatic whole-system tracing"
+}

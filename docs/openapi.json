@@ -334,7 +334,8 @@
                     "enum": [
                       "STATIC_ONLY",
                       "TRUSTED_FIXTURE",
-                      "TRUSTED_WEB"
+                      "TRUSTED_WEB",
+                      "TRUSTED_QA"
                     ]
                   }
                 },
@@ -419,7 +420,8 @@
                     "enum": [
                       "STATIC_ONLY",
                       "TRUSTED_FIXTURE",
-                      "TRUSTED_WEB"
+                      "TRUSTED_WEB",
+                      "TRUSTED_QA"
                     ]
                   }
                 },

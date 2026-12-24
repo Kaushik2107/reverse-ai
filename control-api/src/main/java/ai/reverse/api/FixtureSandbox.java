@@ -64,12 +64,13 @@ class FixtureSandbox {
         removeOwned("network",network,lease);
     }
     void cleanupScan(UUID scan) throws Exception {
-        for(String attempt:List.of("REPRODUCE_1","REPRODUCE_2","CLEAN_CONTROL","WEB_1","WEB_2","WEB_CONTROL","SCHEMA_1","SCHEMA_2","SCHEMA_CONTROL","DEPENDENCIES")){
+        for(String attempt:List.of("REPRODUCE_1","REPRODUCE_2","CLEAN_CONTROL","WEB_1","WEB_2","WEB_CONTROL","SCHEMA_1","SCHEMA_2","SCHEMA_CONTROL","DEPENDENCIES","QA_1","QA_2")){
             String lease=scan+"-"+attempt.toLowerCase(Locale.ROOT),prefix="reverse-fixture-"+lease;
+            if(attempt.startsWith("QA_"))removeOwned("container",prefix+"-proxy",lease);
             cleanup(prefix+"-app",prefix+"-probe",prefix+"-net",lease);
         }
     }
-    private void removeOwned(String kind,String name,String lease) throws Exception {
+    void removeOwned(String kind,String name,String lease) throws Exception {
         String owner;
         try{
             var object=json.readTree(command(List.of(kind,"inspect",name),System.nanoTime()+Duration.ofSeconds(5).toNanos(),()->false)).get(0);

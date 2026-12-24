@@ -17,16 +17,17 @@ class TemporalRuntime {
         return WorkflowServiceStubs.newServiceStubs(WorkflowServiceStubsOptions.newBuilder().setTarget(address).build());
     }
     @Bean WorkflowClient client(WorkflowServiceStubs service) { return WorkflowClient.newInstance(service); }
-    @Bean(destroyMethod="shutdown") WorkerFactory workers(WorkflowClient client,StaticScanActivities activities,AgentActivities agents,RuntimeActivities runtime,WebActivities web) {
+    @Bean(destroyMethod="shutdown") WorkerFactory workers(WorkflowClient client,StaticScanActivities activities,AgentActivities agents,RuntimeActivities runtime,WebActivities web,QaActivities qa) {
         var factory=WorkerFactory.newInstance(client);
         var worker=factory.newWorker("reverse-ai-static-v1",WorkerOptions.newBuilder().setMaxConcurrentActivityExecutionSize(2).build());
         worker.registerWorkflowImplementationTypes(ScanWorkflow.Implementation.class);
         worker.registerWorkflowImplementationTypes(AgentWorkflow.Implementation.class);
         worker.registerWorkflowImplementationTypes(RuntimeScanWorkflow.Implementation.class);
         worker.registerWorkflowImplementationTypes(WebScanWorkflow.Implementation.class);
+        worker.registerWorkflowImplementationTypes(QaScanWorkflow.Implementation.class);
         worker.registerActivitiesImplementations(activities,agents);
         var sandbox=factory.newWorker("reverse-ai-runtime-v1",WorkerOptions.newBuilder().setMaxConcurrentActivityExecutionSize(1).build());
-        sandbox.registerActivitiesImplementations(runtime,web);factory.start(); return factory;
+        sandbox.registerActivitiesImplementations(runtime,web,qa);factory.start(); return factory;
     }
     @Bean Reconcile reconcile(WorkflowClient client,JdbcTemplate db) { return new Reconcile(client,db); }
     static class Reconcile {
@@ -36,6 +37,10 @@ class TemporalRuntime {
             // Reconcile durable start intent only. Temporal remains the task scheduler.
             for(UUID id:db.query("select id from scans where status in ('QUEUED','CANCEL_REQUESTED') order by created_at limit 20",(rs,n)->rs.getObject(1,UUID.class))) {
                 try {
+                    if("TRUSTED_QA".equals(db.queryForObject("select configuration->>'profile' from scans where id=?",String.class,id))){
+                        var flow=client.newWorkflowStub(QaScanWorkflow.class,WorkflowOptions.newBuilder().setWorkflowId("scan-"+id).setTaskQueue("reverse-ai-static-v1").build());
+                        WorkflowClient.start(flow::run,id.toString());continue;
+                    }
                     if("TRUSTED_WEB".equals(db.queryForObject("select configuration->>'profile' from scans where id=?",String.class,id))){
                         var flow=client.newWorkflowStub(WebScanWorkflow.class,WorkflowOptions.newBuilder().setWorkflowId("scan-"+id).setTaskQueue("reverse-ai-static-v1").build());
                         WorkflowClient.start(flow::run,id.toString());continue;
