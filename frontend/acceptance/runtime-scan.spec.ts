@@ -1,0 +1,33 @@
+import {test,expect} from '@playwright/test';
+
+test('approved runtime scan shows only actual reproduced evidence',async({page})=>{
+  const username=process.env.APP_BOOTSTRAP_USERNAME,password=process.env.APP_BOOTSTRAP_PASSWORD,commit=process.env.RUNTIME_FIXTURE_COMMIT;
+  if(!username||!password||!commit)throw new Error('Explicit runtime acceptance requires a built owned fixture and private local operator');
+  await page.goto('/');
+  await page.getByLabel('Username',{exact:true}).fill(username);
+  await page.getByLabel('Password',{exact:true}).fill(password);
+  await page.getByRole('button',{name:'Sign in',exact:true}).click();
+  await expect(page.getByRole('button',{name:'Sign out of this tab'})).toBeVisible();
+  await page.getByLabel('Project name',{exact:true}).fill(`Runtime browser ${Date.now()}`);
+  await page.getByRole('button',{name:'Create project',exact:true}).click();
+  await expect(page.getByRole('combobox',{name:'Project',exact:true})).toHaveValue(/[0-9a-f-]{36}/);
+  await page.getByLabel('Approved fixture name').fill('runtime_booking');
+  await page.getByLabel('Exact commit SHA').fill(commit);
+  await page.getByLabel('Authorize bundled trusted-fixture runtime (requires operator setup)').check();
+  await page.getByRole('button',{name:'Start scan',exact:true}).click();
+  await expect(page.getByText('Status: COMPLETED',{exact:true})).toBeVisible({timeout:120000});
+  await expect(page.getByRole('heading',{name:'BOOKING_NONPOSITIVE_QUANTITY',exact:true})).toBeVisible();
+  await expect(page.getByText('Pinned runtime fixture · RUNTIME',{exact:true})).toBeVisible();
+  const downloaded=page.waitForEvent('download');
+  await page.getByRole('button',{name:'Export JSON',exact:true}).click();
+  const stream=await (await downloaded).createReadStream();const parts:Buffer[]=[];
+  for await(const chunk of stream)parts.push(Buffer.from(chunk));
+  const report=JSON.parse(Buffer.concat(parts).toString());
+  expect(report.scan.status).toBe('COMPLETED');expect(report.runtimeAttempts).toHaveLength(3);
+  expect(report.findings).toHaveLength(1);const evidence=report.findings[0].evidence;
+  expect(evidence.commit).toBe(commit);expect(evidence.issue.verificationMethod).toBe('RUNTIME');
+  expect(evidence.attempts.REPRODUCE_1.observation.actualStatus).toBe(200);
+  expect(evidence.attempts.REPRODUCE_2.observation.afterAvailable).toBe(11);
+  expect(evidence.attempts.CLEAN_CONTROL.observation.actualStatus).toBe(400);
+  expect(evidence.attempts.CLEAN_CONTROL.observation.afterAvailable).toBe(10);
+});

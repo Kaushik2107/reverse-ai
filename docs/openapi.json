@@ -328,6 +328,13 @@
                   "commit": {
                     "type": "string",
                     "pattern": "^[0-9a-f]{40}$"
+                  },
+                  "executionProfile": {
+                    "type": "string",
+                    "enum": [
+                      "STATIC_ONLY",
+                      "TRUSTED_FIXTURE"
+                    ]
                   }
                 },
                 "required": [
@@ -342,7 +349,7 @@
     },
     "/projects/{project}/scans": {
       "post": {
-        "description": "Persist idempotent static scan start. Fixed bounded local profile; Temporal dependency required",
+        "description": "Persist idempotent static or explicitly approved bundled trusted-fixture scan; Temporal required",
         "responses": {
           "202": {
             "description": "Successful response",
@@ -405,6 +412,13 @@
                   "scopeGrantId": {
                     "type": "string",
                     "format": "uuid"
+                  },
+                  "profile": {
+                    "type": "string",
+                    "enum": [
+                      "STATIC_ONLY",
+                      "TRUSTED_FIXTURE"
+                    ]
                   }
                 },
                 "required": [
@@ -800,6 +814,44 @@
                 "json",
                 "markdown"
               ]
+            }
+          }
+        ]
+      }
+    },
+    "/scans/{id}/runtime-regression": {
+      "get": {
+        "description": "Scoped immutable structured regression plan; replay requires a new approved isolated fixture scan",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Safe error envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
             }
           }
         ]

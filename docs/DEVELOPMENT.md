@@ -49,3 +49,15 @@ For real-vector isolation, idempotency, content reuse and deletion checks, with 
 The current embedding API uses the fixed-route gateway described in ADR 0006 because Docker 29 did not publish ports for an internal-only model network. The model container itself still has no external network. Gateway routes allow only tags/embed, cap body size and reject downloads/chat. Run scripts/test-embedding-boundary.ps1 for repeatable configuration and HTTP boundary checks. These checks do not constitute the M7 independent sandbox review.
 
 Retrieval API supports mode=LEXICAL, VECTOR or HYBRID and graph=true/false for measured ablations. Legacy hybrid=true remains supported. AI planning accepts explicit retrievalMode=LEXICAL or HYBRID; HYBRID requires a complete active-model index. Plan grounding metadata stores prompt/context hashes, exact source commit, actual retrieval mode and model coverage. `scripts/test-ai-plan.ps1 -RetrievalMode HYBRID` exercises real local hybrid grounding followed by the configured free external provider under project consent.
+
+## Trusted runtime fixture (M3)
+
+`./scripts/build-runtime-fixture.ps1` copies only the bundled owned fixture into var/approved/runtime_booking, pins its Git commit and builds it inside Docker. It refuses an unrelated existing fixture directory. No target Maven command runs on the host. The ignored .tools/runtime-images.json contains the built image ID and exact commit. The private .env is outside the Docker build context.
+
+Start `./scripts/run-backend.ps1 -Database reverse_ai_e2e -RuntimeFixtures` (add -Bootstrap only for first identity provisioning). Runtime defaults disabled. In the UI create/select a project, use fixture runtime_booking and its manifest commit, and explicitly check the trusted runtime authorization box. Other fixtures and STATIC_ONLY grants cannot obtain runtime execution. Each runtime scan records actual observations and cleans its containers before completion. No customer/third-party runtime is supported by this profile.
+
+Run `./scripts/test-runtime-fixture.ps1` for real two-reproduction/clean-control scans, replay, policy denial, container boundary checks, running cancellation and cleanup. Artifact: .tools/runtime-acceptance.json. The source oracle is fixtures/runtime/src/main/resources/booking-contract.json; seed labels are not supplied to the scanner as answers. GET /scans/{id}/runtime-regression returns the scoped immutable structured plan. Replay requires a new approved grant/scan for the same image/commit; missing or changed prerequisites block execution.
+
+For real browser acceptance export private operator values plus RUNTIME_FIXTURE_COMMIT from the built manifest and run `npx playwright test --config playwright.runtime.config.ts` in frontend. This separate config runs only the explicit runtime acceptance; ordinary static UI tests remain independent. Neither test invokes a target application on the host.
+
+Cleanup can remain pending if Docker is unavailable; Temporal retries it. Do not claim a run successful while it is CLEANING. Do not prune unrelated volumes, run arbitrary commands or mount host files to bypass a blocked runtime.

@@ -1,5 +1,5 @@
 import type { NextRequest } from 'next/server';
-const allowed = /^(session|findings\/[0-9a-f-]+|models\/(?:status|diagnostic)|projects(?:\/[0-9a-f-]+(?:\/(?:scope-grants|scans|capabilities))?)?|scans\/[0-9a-f-]+(?:\/(?:cancel|files|findings|export|events|retrieve|vectors|graph|coverage|agent-plan(?:\/[0-9a-f-]+(?:\/(?:execute|cancel))?)?))?)$/;
+const allowed = /^(session|findings\/[0-9a-f-]+|models\/(?:status|diagnostic)|projects(?:\/[0-9a-f-]+(?:\/(?:scope-grants|scans|capabilities))?)?|scans\/[0-9a-f-]+(?:\/(?:cancel|files|findings|export|events|retrieve|vectors|graph|coverage|runtime-regression|agent-plan(?:\/[0-9a-f-]+(?:\/(?:execute|cancel))?)?))?)$/;
 async function forward(request: NextRequest, context: {params: Promise<{path:string[]}>}) {
   const {path} = await context.params;
   const resource=path.join('/');

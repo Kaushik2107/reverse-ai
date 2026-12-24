@@ -1,0 +1,260 @@
+{
+  "runs": [
+    {
+      "configurationFingerprint": "e693fa6a32875cdc288ef437e279e00d5a672524df885d96071392b74d96ca2f",
+      "regression": {
+        "id": "2c1ff9e0-88bf-30a5-8ed8-0c38ae2d0da3",
+        "evidence": {
+          "body": {
+            "quantity": -1
+          },
+          "path": "/reservations",
+          "commit": "a67f00e768fa591685bde7fcda1858ec5e918af4",
+          "method": "POST",
+          "adapter": "rest-assured/7.0.1",
+          "imageId": "sha256:728e4b9d41201e6d49522d3d3618e75e10c7ed51f54365aff286416a9ef9239a",
+          "profile": "TRUSTED_FIXTURE",
+          "capability": "booking.quantity.v1",
+          "expectedStatus": 400,
+          "expectedAvailable": 10
+        },
+        "plan_hash": "a0bf2611c3f658172c434157971e25780f9cb659c35b65b457b7453cec69db5e"
+      },
+      "finding": {
+        "id": "c958aa6e-ce5d-4fdc-9c9e-d23def031414",
+        "evidence": {
+          "issue": {
+            "rule": "BOOKING_NONPOSITIVE_QUANTITY",
+            "actual": "{\"adapter\":\"rest-assured/7.0.1\",\"verdict\":\"VIOLATION\",\"oracleId\":\"booking.quantity.v1\",\"actualStatus\":200,\"oracleQuality\":\"DOCUMENTED_CONTRACT\",\"oracleVersion\":\"1\",\"afterAvailable\":11,\"expectedStatus\":400,\"beforeAvailable\":10}",
+            "status": "VERIFIED",
+            "expected": "Reject nonpositive quantity and preserve availability according to booking.quantity.v1",
+            "oracleQuality": "DOCUMENTED_CONTRACT",
+            "verificationMethod": "RUNTIME"
+          },
+          "scope": "TRUSTED_FIXTURE_ONLY",
+          "commit": "a67f00e768fa591685bde7fcda1858ec5e918af4",
+          "attempts": {
+            "REPRODUCE_1": {
+              "commit": "a67f00e768fa591685bde7fcda1858ec5e918af4",
+              "attempt": "REPRODUCE_1",
+              "imageId": "sha256:728e4b9d41201e6d49522d3d3618e75e10c7ed51f54365aff286416a9ef9239a",
+              "observation": {
+                "adapter": "rest-assured/7.0.1",
+                "verdict": "VIOLATION",
+                "oracleId": "booking.quantity.v1",
+                "actualStatus": 200,
+                "oracleQuality": "DOCUMENTED_CONTRACT",
+                "oracleVersion": "1",
+                "afterAvailable": 11,
+                "expectedStatus": 400,
+                "beforeAvailable": 10
+              },
+              "hostExecution": false,
+              "sandboxProfile": "TRUSTED_FIXTURE_V1",
+              "toolOutputHash": "3acfe52fa1fefaaa09b0e0bf16077a92ef0a9b0b0fc323810df2065008095c4e"
+            },
+            "REPRODUCE_2": {
+              "commit": "a67f00e768fa591685bde7fcda1858ec5e918af4",
+              "attempt": "REPRODUCE_2",
+              "imageId": "sha256:728e4b9d41201e6d49522d3d3618e75e10c7ed51f54365aff286416a9ef9239a",
+              "observation": {
+                "adapter": "rest-assured/7.0.1",
+                "verdict": "VIOLATION",
+                "oracleId": "booking.quantity.v1",
+                "actualStatus": 200,
+                "oracleQuality": "DOCUMENTED_CONTRACT",
+                "oracleVersion": "1",
+                "afterAvailable": 11,
+                "expectedStatus": 400,
+                "beforeAvailable": 10
+              },
+              "hostExecution": false,
+              "sandboxProfile": "TRUSTED_FIXTURE_V1",
+              "toolOutputHash": "3acfe52fa1fefaaa09b0e0bf16077a92ef0a9b0b0fc323810df2065008095c4e"
+            },
+            "CLEAN_CONTROL": {
+              "commit": "a67f00e768fa591685bde7fcda1858ec5e918af4",
+              "attempt": "CLEAN_CONTROL",
+              "imageId": "sha256:728e4b9d41201e6d49522d3d3618e75e10c7ed51f54365aff286416a9ef9239a",
+              "observation": {
+                "adapter": "rest-assured/7.0.1",
+                "verdict": "PASSED",
+                "oracleId": "booking.quantity.v1",
+                "actualStatus": 400,
+                "oracleQuality": "DOCUMENTED_CONTRACT",
+                "oracleVersion": "1",
+                "afterAvailable": 10,
+                "expectedStatus": 400,
+                "beforeAvailable": 10
+              },
+              "hostExecution": false,
+              "sandboxProfile": "TRUSTED_FIXTURE_V1",
+              "toolOutputHash": "bea029db52416ec4eecbc871e055263950bbf9de8de76da8ce7a903da61495d0"
+            }
+          },
+          "severity": "MEDIUM",
+          "limitations": "Owned synthetic fixture and pinned configuration only; source root cause and other applications are not established",
+          "regressionArtifactId": "2c1ff9e0-88bf-30a5-8ed8-0c38ae2d0da3"
+        }
+      },
+      "manifestHash": "08248182da4557f7933ef3d937e6b67a9e49c645a8f90a938394887119689a3b",
+      "status": "COMPLETED",
+      "scanId": "13bac093-a80b-49db-9c06-7eff940341e6"
+    },
+    {
+      "configurationFingerprint": "e693fa6a32875cdc288ef437e279e00d5a672524df885d96071392b74d96ca2f",
+      "regression": {
+        "id": "8eb44e01-3332-3eae-a19b-207edeb556d4",
+        "evidence": {
+          "body": {
+            "quantity": -1
+          },
+          "path": "/reservations",
+          "commit": "a67f00e768fa591685bde7fcda1858ec5e918af4",
+          "method": "POST",
+          "adapter": "rest-assured/7.0.1",
+          "imageId": "sha256:728e4b9d41201e6d49522d3d3618e75e10c7ed51f54365aff286416a9ef9239a",
+          "profile": "TRUSTED_FIXTURE",
+          "capability": "booking.quantity.v1",
+          "expectedStatus": 400,
+          "expectedAvailable": 10
+        },
+        "plan_hash": "a0bf2611c3f658172c434157971e25780f9cb659c35b65b457b7453cec69db5e"
+      },
+      "finding": {
+        "id": "6784160d-890c-48c6-a1e0-dbabe8e4f16e",
+        "evidence": {
+          "issue": {
+            "rule": "BOOKING_NONPOSITIVE_QUANTITY",
+            "actual": "{\"adapter\":\"rest-assured/7.0.1\",\"verdict\":\"VIOLATION\",\"oracleId\":\"booking.quantity.v1\",\"actualStatus\":200,\"oracleQuality\":\"DOCUMENTED_CONTRACT\",\"oracleVersion\":\"1\",\"afterAvailable\":11,\"expectedStatus\":400,\"beforeAvailable\":10}",
+            "status": "VERIFIED",
+            "expected": "Reject nonpositive quantity and preserve availability according to booking.quantity.v1",
+            "oracleQuality": "DOCUMENTED_CONTRACT",
+            "verificationMethod": "RUNTIME"
+          },
+          "scope": "TRUSTED_FIXTURE_ONLY",
+          "commit": "a67f00e768fa591685bde7fcda1858ec5e918af4",
+          "attempts": {
+            "REPRODUCE_1": {
+              "commit": "a67f00e768fa591685bde7fcda1858ec5e918af4",
+              "attempt": "REPRODUCE_1",
+              "imageId": "sha256:728e4b9d41201e6d49522d3d3618e75e10c7ed51f54365aff286416a9ef9239a",
+              "observation": {
+                "adapter": "rest-assured/7.0.1",
+                "verdict": "VIOLATION",
+                "oracleId": "booking.quantity.v1",
+                "actualStatus": 200,
+                "oracleQuality": "DOCUMENTED_CONTRACT",
+                "oracleVersion": "1",
+                "afterAvailable": 11,
+                "expectedStatus": 400,
+                "beforeAvailable": 10
+              },
+              "hostExecution": false,
+              "sandboxProfile": "TRUSTED_FIXTURE_V1",
+              "toolOutputHash": "94897236ff9f96227c868d922a936823e02d5673ddb9739fb7d6bad5e41d7169"
+            },
+            "REPRODUCE_2": {
+              "commit": "a67f00e768fa591685bde7fcda1858ec5e918af4",
+              "attempt": "REPRODUCE_2",
+              "imageId": "sha256:728e4b9d41201e6d49522d3d3618e75e10c7ed51f54365aff286416a9ef9239a",
+              "observation": {
+                "adapter": "rest-assured/7.0.1",
+                "verdict": "VIOLATION",
+                "oracleId": "booking.quantity.v1",
+                "actualStatus": 200,
+                "oracleQuality": "DOCUMENTED_CONTRACT",
+                "oracleVersion": "1",
+                "afterAvailable": 11,
+                "expectedStatus": 400,
+                "beforeAvailable": 10
+              },
+              "hostExecution": false,
+              "sandboxProfile": "TRUSTED_FIXTURE_V1",
+              "toolOutputHash": "7a5c49fd455433680ed7337413df70566a4e635b463bbd5e004a3c13ec86d085"
+            },
+            "CLEAN_CONTROL": {
+              "commit": "a67f00e768fa591685bde7fcda1858ec5e918af4",
+              "attempt": "CLEAN_CONTROL",
+              "imageId": "sha256:728e4b9d41201e6d49522d3d3618e75e10c7ed51f54365aff286416a9ef9239a",
+              "observation": {
+                "adapter": "rest-assured/7.0.1",
+                "verdict": "PASSED",
+                "oracleId": "booking.quantity.v1",
+                "actualStatus": 400,
+                "oracleQuality": "DOCUMENTED_CONTRACT",
+                "oracleVersion": "1",
+                "afterAvailable": 10,
+                "expectedStatus": 400,
+                "beforeAvailable": 10
+              },
+              "hostExecution": false,
+              "sandboxProfile": "TRUSTED_FIXTURE_V1",
+              "toolOutputHash": "55451c3a6e6ce0eaf872581434afe44e9d7673786c1bae808d24666ddddb0149"
+            }
+          },
+          "severity": "MEDIUM",
+          "limitations": "Owned synthetic fixture and pinned configuration only; source root cause and other applications are not established",
+          "regressionArtifactId": "8eb44e01-3332-3eae-a19b-207edeb556d4"
+        }
+      },
+      "manifestHash": "08248182da4557f7933ef3d937e6b67a9e49c645a8f90a938394887119689a3b",
+      "status": "COMPLETED",
+      "scanId": "0519ad0c-028b-41e6-8420-ed5a3ec02f15"
+    }
+  ],
+  "boundarySamples": [
+    {
+      "internalNetwork": true,
+      "noAppCredentials": true,
+      "scanId": "13bac093-a80b-49db-9c06-7eff940341e6",
+      "imageId": "sha256:728e4b9d41201e6d49522d3d3618e75e10c7ed51f54365aff286416a9ef9239a",
+      "nanoCpus": 1000000000,
+      "readOnly": true,
+      "noHostBindsOrPorts": true,
+      "nonRoot": true,
+      "memoryBytes": 402653184
+    },
+    {
+      "internalNetwork": true,
+      "noAppCredentials": true,
+      "scanId": "0519ad0c-028b-41e6-8420-ed5a3ec02f15",
+      "imageId": "sha256:728e4b9d41201e6d49522d3d3618e75e10c7ed51f54365aff286416a9ef9239a",
+      "nanoCpus": 1000000000,
+      "readOnly": true,
+      "noHostBindsOrPorts": true,
+      "nonRoot": true,
+      "memoryBytes": 402653184
+    },
+    {
+      "internalNetwork": true,
+      "noAppCredentials": true,
+      "scanId": "1d53f26a-38f8-48d1-8741-f96a319bc384",
+      "imageId": "sha256:728e4b9d41201e6d49522d3d3618e75e10c7ed51f54365aff286416a9ef9239a",
+      "nanoCpus": 1000000000,
+      "readOnly": true,
+      "noHostBindsOrPorts": true,
+      "nonRoot": true,
+      "memoryBytes": 268435456
+    }
+  ],
+  "cancellation": {
+    "scanId": "1d53f26a-38f8-48d1-8741-f96a319bc384",
+    "resourcesCleaned": true,
+    "status": "CANCELLED"
+  },
+  "limitations": [
+    "Owned synthetic fixture only",
+    "Docker trusted-fixture profile, not hardened arbitrary-code isolation",
+    "No instrumented line/branch coverage"
+  ],
+  "manifest": {
+    "capability": "booking.quantity.v1",
+    "policy": "TRUSTED_FIXTURE_V1",
+    "sourceCommit": "a67f00e768fa591685bde7fcda1858ec5e918af4",
+    "imageId": "sha256:728e4b9d41201e6d49522d3d3618e75e10c7ed51f54365aff286416a9ef9239a",
+    "toolVersion": "rest-assured/7.0.1",
+    "fixture": "runtime_booking"
+  },
+  "timestamp": "2026-12-24T18:36:15.2393728+00:00"
+}

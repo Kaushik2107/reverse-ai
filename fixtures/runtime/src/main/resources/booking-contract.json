@@ -1,0 +1,9 @@
+{
+  "id":"booking.quantity.v1",
+  "version":"1",
+  "oracleType":"DOCUMENTED_CONTRACT",
+  "initialAvailable":10,
+  "invalidRequest":{"quantity":-1},
+  "expectedStatus":400,
+  "availabilityMustRemainUnchanged":true
+}

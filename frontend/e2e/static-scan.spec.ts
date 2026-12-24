@@ -13,7 +13,7 @@ test('real authorized static scan and evidence export',async({page})=>{
   await expect(page.getByRole('combobox',{name:'Project',exact:true})).toHaveValue(/[0-9a-f-]{36}/);
   await page.getByLabel('Approved fixture name').fill('booking');
   await page.getByLabel('Exact commit SHA').fill(commit);
-  await page.getByRole('button',{name:'Start static scan'}).click();
+  await page.getByRole('button',{name:'Start scan'}).click();
   await expect(page.getByText('Status: COMPLETED',{exact:true})).toBeVisible({timeout:45000});
   await expect(page.getByRole('heading',{name:'JAVA_INTEGRAL_ZERO_DIVISOR',exact:true})).toBeVisible();
   await expect(page.getByText('Arithmetic.java:1 · STATIC',{exact:true})).toBeVisible();

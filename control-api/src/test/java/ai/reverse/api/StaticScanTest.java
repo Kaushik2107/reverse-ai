@@ -35,6 +35,7 @@ class StaticScanTest extends FoundationTest {
     }
     @Autowired WorkflowClient client;
     @Autowired AgentActivities agents;
+    @Autowired RuntimeActivities runtime;
     private final ObjectMapper mapper=new ObjectMapper();
     @Test void actualTemporalStaticScanCleanControlAndIdempotentEvidence() throws Exception {
         String fixture="fixture_"+UUID.randomUUID().toString().replace("-","");
@@ -169,7 +170,12 @@ class StaticScanTest extends FoundationTest {
             Files.writeString(source.resolve("A.java"),"class A {int f(){return 1/0;}}");git.add().addFilepattern(".").call();
             String commit=git.commit().setAuthor("Fixture","fixture@example.invalid").setMessage("synthetic").call().name();
             UUID id=start(fixture,commit,"expired");
+            mvc.perform(post("/api/v1/projects/"+project+"/scans").header("Idempotency-Key","runtime-denied").with(csrf()).with(httpBasic("alpha","test-only-alpha"))
+                .contentType("application/json").content(mapper.writeValueAsString(java.util.Map.of("scopeGrantId",db.queryForObject("select scope_grant_id from scans where id=?",UUID.class,id),"profile","TRUSTED_FIXTURE"))))
+                .andExpect(status().isForbidden());
             db.update("update scope_grants set expires_at=now()-interval '1 second' where id=(select scope_grant_id from scans where id=?)",id);
+            var runtimeDenied=assertThrows(io.temporal.failure.ApplicationFailure.class,()->runtime.attempt(id.toString(),"REPRODUCE_1"));
+            assertEquals("SCOPE_DENIED",runtimeDenied.getType());
             var flow=client.newWorkflowStub(ScanWorkflow.class,WorkflowOptions.newBuilder().setWorkflowId("scan-"+id).setTaskQueue("reverse-ai-static-v1").build());
             assertEquals("FAILED",flow.run(id.toString()));
             assertEquals(0,db.queryForObject("select count(*) from findings where scan_id=?",Integer.class,id));

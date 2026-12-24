@@ -3,7 +3,7 @@ import {useEffect,useState} from 'react';
 type Project={id:string;name:string;modelDataConsent:string};
 type Scan={id:string;status:string;manifest_hash:string|null;error_code?:string|null};
 type Finding={id:string;evidence:Evidence};
-type Evidence={path:string;commit:string;issue:{rule:string;startLine:number;expected:string;actual:string;verificationMethod:string};limitations:string};
+type Evidence={path?:string;commit:string;issue:{rule:string;startLine?:number;expected:string;actual:string;verificationMethod:string};limitations:string};
 export default function Console() {
   const [authorization,setAuthorization]=useState(''),[csrf,setCsrf]=useState(''),[projects,setProjects]=useState<Project[]>([]),[project,setProject]=useState('');
   const [scan,setScan]=useState<Scan|null>(null),[findings,setFindings]=useState<Finding[]>([]),[error,setError]=useState('');
@@ -28,24 +28,24 @@ export default function Console() {
   // Credentials remain in this tab's memory only.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   },[scan?.id,scan?.status,authorization,csrf]);
-  return <section><h2>Static scan console</h2>{error&&<p role="alert">{error}</p>}
+  return <section><h2>Scan console</h2>{error&&<p role="alert">{error}</p>}
     {!authorization?<form onSubmit={login}><label>Username <input name="username" autoComplete="username" required/></label><label>Password <input name="password" type="password" autoComplete="current-password" required/></label><button>Sign in</button></form>:<>
       <button onClick={()=>{setAuthorization('');setCsrf('');setProjects([]);setScan(null);setFindings([]);}}>Sign out of this tab</button>
       <form onSubmit={async e=>{e.preventDefault();setError('');const form=new FormData(e.currentTarget);try{const p=await api('projects',{name:form.get('name'),modelDataConsent:form.get('consent')?'EXTERNAL_ALLOWED':'LOCAL_ONLY'},crypto.randomUUID());setProjects([...projects,p]);setProject(p.id);}catch{setError('Project creation failed.');}}}>
         <label>Project name <input name="name" maxLength={120} required/></label><label><input name="consent" type="checkbox"/> Allow external AI analysis of this project&apos;s masked source context</label><button>Create project</button>
       </form>
-      <form onSubmit={async e=>{e.preventDefault();setError('');const form=new FormData(e.currentTarget);try{const grant=await api(`projects/${project}/scope-grants`,{fixture:form.get('fixture'),commit:form.get('commit')});const next=await api(`projects/${project}/scans`,{scopeGrantId:grant.id},crypto.randomUUID());setFindings([]);setRetrieval(null);setPlan(null);setExecution(null);setScan(next);}catch{setError('Scan could not start. Confirm approved fixture, exact commit and Temporal availability.');}}}>
+      <form onSubmit={async e=>{e.preventDefault();setError('');const form=new FormData(e.currentTarget);try{const grant=await api(`projects/${project}/scope-grants`,{fixture:form.get('fixture'),commit:form.get('commit'),executionProfile:form.get('runtime')?'TRUSTED_FIXTURE':'STATIC_ONLY'});const next=await api(`projects/${project}/scans`,{scopeGrantId:grant.id,profile:form.get('runtime')?'TRUSTED_FIXTURE':'STATIC_ONLY'},crypto.randomUUID());setFindings([]);setRetrieval(null);setPlan(null);setExecution(null);setScan(next);}catch{setError('Scan could not start. Confirm approved fixture, exact commit and Temporal availability.');}}}>
         <label>Project <select value={project} onChange={e=>setProject(e.target.value)} required><option value="">Choose project</option>{projects.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
         <label>Approved fixture name <input name="fixture" pattern="[A-Za-z0-9_-]{1,100}" required/></label>
         <label>Exact commit SHA <input name="commit" pattern="[0-9a-f]{40}" required/></label>
-        <button disabled={!project}>Start static scan</button>
+        <label><input type="checkbox" name="runtime"/> Authorize bundled trusted-fixture runtime (requires operator setup)</label><button disabled={!project}>Start scan</button>
       </form>
       {scan&&<section aria-live="polite"><h3>Scan {scan.id}</h3><p>Status: {scan.status}</p>{scan.error_code&&<p role="alert">Scan could not finish: {scan.error_code}</p>}{scan.manifest_hash&&<p>Manifest: <code>{scan.manifest_hash}</code></p>}
         {scan.status==='PARTIAL'&&<p role="alert">Some source files could not be parsed. Available evidence covers the supported portion only.</p>}
         {!['COMPLETED','PARTIAL','FAILED','CANCELLED'].includes(scan.status)&&<button onClick={async()=>{try{setScan(await api(`scans/${scan.id}/cancel`,{},crypto.randomUUID()));}catch{setError('Cancellation request failed.');}}}>Cancel scan</button>}
         <button onClick={async()=>{try{const report=await api(`scans/${scan.id}/export`);const url=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=`scan-${scan.id}.json`;a.click();URL.revokeObjectURL(url);}catch{setError('Export failed.');}}}>Export JSON</button>
         <h3>Findings ({findings.length})</h3>{findings.length===0&&<p>No findings returned for this scan.</p>}
-        {findings.map(f=>{const data=f.evidence;return <article key={f.id}><h4>{data.issue.rule}</h4><p>{data.path}:{data.issue.startLine} · {data.issue.verificationMethod}</p><p>Commit: <code>{data.commit}</code></p><p>Expected: {data.issue.expected}</p><p>Actual: {data.issue.actual}</p><p>{data.limitations}</p></article>;})}
+        {findings.map(f=>{const data=f.evidence;return <article key={f.id}><h4>{data.issue.rule}</h4><p>{data.path?`${data.path}:${data.issue.startLine??"unknown"}`:"Pinned runtime fixture"} · {data.issue.verificationMethod}</p><p>Commit: <code>{data.commit}</code></p><p>Expected: {data.issue.expected}</p><p>Actual: {data.issue.actual}</p><p>{data.limitations}</p></article>;})}
         {['COMPLETED','PARTIAL'].includes(scan.status)&&<section aria-labelledby="knowledge"><h3 id="knowledge">Source knowledge</h3>
           <form onSubmit={async e=>{e.preventDefault();setError('');const data=new FormData(e.currentTarget);try{setRetrieval(await api(`scans/${scan.id}/retrieve?query=${encodeURIComponent(String(data.get('query')))}&hybrid=${data.get('hybrid')?'true':'false'}`));}catch{setError('Retrieval unavailable. Hybrid mode requires the local BGE-M3 model and indexed vectors.');}}}>
             <label>Source query <input name="query" maxLength={1000} required/></label><label><input type="checkbox" name="hybrid"/> Use local hybrid retrieval</label><button>Retrieve evidence</button>
@@ -60,6 +60,6 @@ export default function Console() {
         </section>}
       </section>}
     </>}
-    <p>Only operator-approved local fixtures are accepted. Runtime, live, browser-analysis and performance capabilities are unavailable. Hybrid retrieval requires local model readiness; AI plans require consent and provider quota.</p>
+    <p>Only operator-approved local fixtures are accepted. Runtime execution requires the bundled pinned image and an explicit trusted-fixture grant. Live, browser-analysis and performance capabilities remain unavailable. Hybrid retrieval requires local model readiness; AI plans require consent and provider quota.</p>
   </section>;
 }
