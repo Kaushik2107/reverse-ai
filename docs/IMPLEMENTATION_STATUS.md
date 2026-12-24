@@ -35,3 +35,13 @@ Next required gate: finish local model installation with scripts/setup-embedding
 - Frontend npm run typecheck and npm run build: exit 0.
 - Actual npx playwright test: exit 0, 1 passed in 9.3s, rebuilt frontend/backend with real container PostgreSQL/Temporal. Log .tools/browser-acceptance.log.
 - git diff --check: exit 0 (line-ending warnings only). Hybrid model gate still pending; later milestones remain NOT_STARTED.
+
+## Agent deadline checkpoint
+
+Full Maven verify exited 0 at 2026-12-24 23:11 local: 37 invocations, zero failures/errors/skips. Real previous synthetic Gemini-plan history replays with the new versioned workflow; new history asserts each task's start-to-close and schedule-to-close deadlines. Overall execution is bounded to 180 seconds. Success persistence rechecks cancellation, terminal state, local deadline and scope expiry under a plan-row lock. LocalRetrievalAcceptanceIT compiles but has not executed: it deliberately requires real BGE-M3 and is invoked explicitly after setup.
+
+Verified checkpoint 32c0b1c was pushed to origin/main. Later deadline and real-model acceptance additions remain local until their next verified checkpoint. One packaging attempt failed because the running backend held the JAR on Windows; stopping that backend resolved it and the full rerun passed. No failed packaging run was counted as successful.
+
+## Remote CI finding
+
+GitHub Actions run 51635672200 for checkpoint 32c0b1c: frontend SUCCESS; backend FAILED before checkout/tests during container creation. Actual authenticated job log: Docker parsed -U as its own flag because the service health command used single quotes. Changed workflow options to a double-quoted health command with explicit timeout. A new remote run is required; the failed run is not a backend test pass.
