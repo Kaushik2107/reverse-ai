@@ -1,47 +1,39 @@
 # Implementation status
 
-Resumed at the owner's request after Docker was reinstalled on D:. Java 23 is authorized by ADR 0002. The platform is incomplete; no final release claim is made.
+Active at the owner's request. Java 23 is authorized by ADR 0002. This is not a final platform or enterprise-readiness claim.
 
-| Milestone | Status | Evidence and remaining gate |
+| Milestone | Status | Gate evidence and limits |
 |---|---|---|
-| M0 foundation | VERIFIED | Maven/Next builds, migrations, auth/CSRF/tenancy, loopback PostgreSQL/Temporal. GitHub CI execution remains unverified. |
-| M1 static slice | IN_PROGRESS | Real pinned Git AST analysis, seeded/clean controls, scope/cancellation/replay/restart recovery, persisted provenance and real browser export passed. Latest report/API reconciliation regression in progress. |
-| M2 intelligence | IN_PROGRESS | Real consented Gemini planning and Temporal DAG execution passed. FTS/graph, native pgvector, bounded retrieval, quotas and policy tests pass. BGE-M3 runtime download and measured hybrid retrieval gate pending. |
-| M3 runtime | NOT_STARTED | Isolated synthetic fixture, deterministic REST assertions, two reproductions and clean control required after M2. |
+| M0 foundation | VERIFIED | Local Maven/Next builds, fresh migrations, auth/CSRF/tenancy and loopback PostgreSQL/Temporal. GitHub backend/frontend jobs passed on 52f3bff (run 51636935881); newest checkpoint CI pending. |
+| M1 static slice | VERIFIED | Pinned Git AST analysis; four seeded snapshots and four clean controls; cancellation, expiry, idempotency, replay, actual worker restart recovery; real browser export and API contracts. Two literal-rule families only (ADR 0004). |
+| M2 initial intelligence | VERIFIED | Actual BGE-M3/native pgvector/FTS/graph; exact-symbol/span Recall@5 12/12; vector and graph ablations; real consented hybrid-grounded Gemini plan and two Temporal tasks; policy/quota/deadline/tenant/snapshot tests. Scope is a bounded initial typed DAG, not the full adaptive-agent vision. |
+| M3 runtime | NOT_STARTED | Next: trusted synthetic Spring fixture, isolated build/runtime, deterministic REST assertions, two reproductions, clean control and replayable regression. |
 | M4 web/live | NOT_STARTED | Browser/axe/schema/dependency and enforceable passive scope gates remain. |
 | M5 concurrency/resilience | NOT_STARTED | Measured concurrency, load, fault recovery, JaCoCo/PIT and traces remain. |
 | M6 languages/scale | NOT_STARTED | Additional languages, incremental indexing and 1k/10k/50k benchmarks remain. |
 | M7 enterprise | NOT_STARTED | Hardened isolation, independent review, retention, fair quotas and recovery remain. |
 
-## Current resumed-session evidence
+## Latest verified checkpoint
 
-- Docker Desktop 4.103.0 / engine 29.10.2 is running. Active disk verified at D:\Docker\WSL\disk\docker_data.vhdx; C: has approximately 91 GiB free. Owner reports uninstall/reinstall; previous Docker service data is absent from this fresh engine. No old volumes were deleted by this resumed work.
-- Recreated project-local pinned PostgreSQL/pgvector and Temporal containers; both running, PostgreSQL healthy. Disposable reverse_ai_test and reverse_ai_e2e databases created. Main port is 5432; the earlier separate port-5433 vector database is historical.
-- Full Maven verify exited 0 at 2026-12-24 23:02 local time, all reactor modules successful. Reports: domain/target/surefire-reports, ai-gateway/target/surefire-reports, intelligence/target/surefire-reports, control-api/target/surefire-reports. Log: .tools/build.log (overwritten by subsequent regression). A subsequent run adds finding-detail/pagination tenant assertions and is tracked below when complete.
-- Actual browser acceptance passed against the fresh infrastructure earlier this resumed session (1 test). Latest UI changes require rerun. Frontend typecheck and production build exited 0 after partial-scan and API pagination updates.
-- Real Gemini synthetic diagnostic passed. A real explicitly consented fixture plan schema-validated and completed two actual Temporal tasks; safe metadata .tools/ai-plan-acceptance.json records scan 83edd8a6-93d3-4bd7-ae7a-0865cd92e3c6 and plan e247e8d0-809d-4d61-bbc4-48f1d46abe7f. Initial provider HTTP 503 was not counted as success. Groq remains unconfigured and unverified.
-- Added bounded declaration-graph traversal (depth 2, branch 8, max 20 output nodes), immutable PARTIAL scan status for parse gaps, structured evidence, safe error codes, cursor file/finding APIs, cancellation/invalid-plan skip behavior. No host target execution.
-- Ollama digest-pinned runtime download is still in progress. BGE-M3 model download/inference and actual hybrid Recall@5/MRR have NOT yet passed. Missing embeddings produce unavailable/degraded results, never fake vectors.
+- Full scripts/maven.ps1 verify: exit 0 at 2026-12-24 23:36 local. 39 invocations (domain 1, gateway 4, intelligence 5, control 29), zero failures/errors/skips. PostgreSQL integration and Temporal test service use actual production activities/workflows; inherited foundation methods repeat in subclasses. Log .tools/build.log; module target/surefire-reports.
+- Frontend typecheck/build: exit 0. Actual Playwright scan/export test: exit 0, 1 passed in 8.9s against real backend/container PostgreSQL/Temporal. Log .tools/browser-acceptance.log. No target code executes on host.
+- Explicit real-model LocalRetrievalAcceptanceIT: exit 0, 1 passed in 14.19s. Actual BGE-M3 checks vector indexing/idempotency, partial coverage, vector-only/graph-off mode, tenant denial, content reuse and snapshot deletion. No embedding test double.
+- scripts/test-retrieval.ps1: exit 0. 24 chunks; 12 semantic queries plus decoys. Exact method and line-span Recall@5/MRR: lexical 0/0; vector-only 1/1; hybrid without graph 1/1; hybrid with graph 1/1. Hybrid+graph p50/p95 505/799 ms. Small synthetic set, no general superiority/enterprise latency claim. Graph augments declarations and does not rerank. Report benchmarks/results/retrieval-2026-12-24.json.
+- scripts/test-static-benchmark.ps1: exit 0. Four true positives, zero false positives/negatives across four seeds and four clean controls. Report benchmarks/results/static-2026-12-24.json. JLS static semantics only; runtime reachability unknown. First run failed an evaluator rule-ID mismatch; labels corrected to the existing analyzer contract and complete reruns passed, no detector tuning.
+- scripts/test-embedding-boundary.ps1: exit 0. Non-root/read-only/no-host-bind/no-app-credential/resource/network configuration checks; actual downloads/chat 404, wrong method 405, oversized body 413. Report benchmarks/results/embedding-boundary-2026-12-24.json. This is not an independent sandbox security review.
+- scripts/test-ai-plan.ps1 -RetrievalMode HYBRID: exit 0. Real Gemini plan 31f87dbf-395e-403f-85e0-30289dc6106b, scan f3ff57ec-98dd-41a1-95b0-6ca7dd8d1920, schema validated and COMPLETED, two actual Temporal tasks. Grounding records exact source commit, active digest, coverage and prompt/context hashes. Earlier failed request was not counted as passed. Safe metadata .tools/ai-plan-acceptance.json. Groq is unconfigured and unverified.
+- Versioned task deadlines and 180-second overall bound tested. Actual previous synthetic history replays. A deliberately slow test-only activity times out and cannot turn the workflow successful. Task persistence rechecks terminal/cancel/deadline/scope state under a plan lock.
 
-## Reproduction and limits
+## Environment and boundaries
 
-Use docs/DEVELOPMENT.md. Source-only support is Java literal zero-divisor/negative-array rules with STATIC observations; runtime reachability is unknown. Graph covers declarations only. The current agent DAG is a bounded single typed plan with two read-only capabilities; no unrestricted adaptive agent or arbitrary command execution exists. External context requires explicit project consent, configured confirmed-free provider and reserved quotas. Credentials stay in ignored .env and never enter target/model containers.
+Docker Desktop 4.103.0 / engine 29.10.2; owner reinstalled Docker on D:. Active disk D:\Docker\WSL\disk\docker_data.vhdx. C: approximately 91 GiB free on resumption. Fresh engine lacked old project service data; project services and synthetic databases recreated. No old disk copies or volumes deleted by this resumed work. PostgreSQL/pgvector uses loopback 5432; Temporal 7233/8233. Main/test/e2e databases are separate; tests refuse any database except reverse_ai_test.
 
-Next required gate: finish local model installation with scripts/setup-embeddings.ps1, run scripts/test-retrieval.ps1 against synthetic ground truth, validate vector isolation and snapshot changes, reconcile M1/M2 evidence, then proceed in roadmap order. No M3-M7 gate has been passed. Meaningful source commit/push remains pending final checkpoint verification; staged and unstaged work is preserved.
+Ollama 0.40.25; local BGE-M3 567m digest 7907646426070047a77226ac3e684fbbe8410524f7b4a74d02837e43f2146bab, 1024 dimensions. Model container has only an internal network; a fixed-route gateway publishes loopback API (ADR 0006). Actual inference observed about 1.42 GiB model memory at one instant; no peak resource benchmark claimed. Docker 29 ignored port publication for the internal-only container; gateway resolved this without adding an external network to the model. Initial gateway startup failed on a readonly temp path and was corrected/retested.
 
-## Latest checkpoint verification
+Private .env stays ignored. User source is masked with known limitations, external context requires explicit project consent, and only explicitly configured confirmed-free providers can be used within reserved quotas. No automatic paid model. Spring AI errors retain only whitelisted status codes; response bodies/keys are never logged. Spring AI's leading numeric HTTP error format now has a regression check. Gemini transient failures remain real failures, not simulated successes.
 
-- scripts/maven.ps1 verify: exit 0, 36 invocations, zero failures/errors/skips (2026-12-24 23:03 local). Includes real PostgreSQL tests and Temporal test-service activity/workflow execution; inherited foundation checks repeat in subclasses.
-- Frontend npm run typecheck and npm run build: exit 0.
-- Actual npx playwright test: exit 0, 1 passed in 9.3s, rebuilt frontend/backend with real container PostgreSQL/Temporal. Log .tools/browser-acceptance.log.
-- git diff --check: exit 0 (line-ending warnings only). Hybrid model gate still pending; later milestones remain NOT_STARTED.
+## Remaining scope
 
-## Agent deadline checkpoint
+Static rules cover integral literal zero divisor and negative literal array size; graph FILE/SYMBOL/DEFINES only. No arbitrary Git URL/live fetching or arbitrary target execution. Initial agent planning is one evidence-bound DAG with at most eight nodes/two concurrent ready tasks; executable capabilities are read-only lexical retrieval and independent pinned-source static reinspection. Full feedback-driven adaptive waves/risk calibration and broader graph semantics remain unfinished platform scope, not claimed by this initial M2 gate. Runtime, browser-analysis, dependency, performance, resilience, expanded languages, enterprise scaling and hardened arbitrary-code execution remain unavailable.
 
-Full Maven verify exited 0 at 2026-12-24 23:11 local: 37 invocations, zero failures/errors/skips. Real previous synthetic Gemini-plan history replays with the new versioned workflow; new history asserts each task's start-to-close and schedule-to-close deadlines. Overall execution is bounded to 180 seconds. Success persistence rechecks cancellation, terminal state, local deadline and scope expiry under a plan-row lock. LocalRetrievalAcceptanceIT compiles but has not executed: it deliberately requires real BGE-M3 and is invoked explicitly after setup.
-
-Verified checkpoint 32c0b1c was pushed to origin/main. Later deadline and real-model acceptance additions remain local until their next verified checkpoint. One packaging attempt failed because the running backend held the JAR on Windows; stopping that backend resolved it and the full rerun passed. No failed packaging run was counted as successful.
-
-## Remote CI finding
-
-GitHub Actions run 51635672200 for checkpoint 32c0b1c: frontend SUCCESS; backend FAILED before checkout/tests during container creation. Actual authenticated job log: Docker parsed -U as its own flag because the service health command used single quotes. Changed workflow options to a double-quoted health command with explicit timeout. A new remote run is required; the failed run is not a backend test pass.
+Follow docs/DEVELOPMENT.md and ADRs. Next implementation must satisfy M3's actual isolated fixture gate before moving to M4. Final handoff still requires all claimed tests/security/benchmarks and outstanding M3-M7 gates. GitHub checkpoints 32c0b1c and CI fix 52f3bff are pushed; latest M2 checkpoint commit follows this ledger update.

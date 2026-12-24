@@ -1,0 +1,116 @@
+{
+  "timestamp": "2026-12-24T17:48:53.9612135+00:00",
+  "scannerGitCommit": "52f3bff0042c3bb3ddfef6909ce1fd63db23ef16",
+  "scannerWorkingTreeDirty": true,
+  "truePositives": 4,
+  "falsePositives": 0,
+  "falseNegatives": 0,
+  "precision": 1,
+  "recall": 1,
+  "seededCases": 4,
+  "cleanCases": 4,
+  "observations": [
+    {
+      "expectedRule": "JAVA_INTEGRAL_ZERO_DIVISOR",
+      "caseId": "integral-division",
+      "observedRules": [
+        "JAVA_INTEGRAL_ZERO_DIVISOR"
+      ],
+      "toolVersions": [
+        "reverse-java-ast/1"
+      ],
+      "milliseconds": 953,
+      "scanId": "f6890aa4-8fbf-47cb-b373-c91243d6b82c",
+      "commit": "e6b30edd369296dfa8c64a4d2e8ea9f2fcdc8af5",
+      "manifestHash": "1478bd97a59de9f4db4e7e8445499a2f935d24a578313c0f23bd169299137110"
+    },
+    {
+      "expectedRule": "JAVA_INTEGRAL_ZERO_DIVISOR",
+      "caseId": "long-remainder",
+      "observedRules": [
+        "JAVA_INTEGRAL_ZERO_DIVISOR"
+      ],
+      "toolVersions": [
+        "reverse-java-ast/1"
+      ],
+      "milliseconds": 4364,
+      "scanId": "03359de7-8d9b-48d4-93ca-04385ba8a4d2",
+      "commit": "f5e8a5dc9f2766b98143b452e37663ccc1dd4152",
+      "manifestHash": "55a84d8cfb82f4851eaa288b5d1b11ec156320f1e7eba33ce614022de043d27d"
+    },
+    {
+      "expectedRule": "JAVA_NEGATIVE_ARRAY_SIZE",
+      "caseId": "negative-dimension",
+      "observedRules": [
+        "JAVA_NEGATIVE_ARRAY_SIZE"
+      ],
+      "toolVersions": [
+        "reverse-java-ast/1"
+      ],
+      "milliseconds": 4711,
+      "scanId": "60623c28-ecef-4ecb-bd67-f6b220c90fa0",
+      "commit": "a290a961f42bbeb584939bdce1983fa72e34e10d",
+      "manifestHash": "2afcd8b3edde652a5d2c4a509595d0a471938504e9186458de902aabfd0803d4"
+    },
+    {
+      "expectedRule": "JAVA_NEGATIVE_ARRAY_SIZE",
+      "caseId": "nested-dimension",
+      "observedRules": [
+        "JAVA_NEGATIVE_ARRAY_SIZE"
+      ],
+      "toolVersions": [
+        "reverse-java-ast/1"
+      ],
+      "milliseconds": 5140,
+      "scanId": "2c13374d-4a61-4174-ba01-681322be855c",
+      "commit": "032d36f41b27e790d0fa726a98d87f2a9510ba6c",
+      "manifestHash": "271e86da48b2965e69e553887e73f4ab394d1149a2f310bc84e868605b4a45de"
+    },
+    {
+      "expectedRule": null,
+      "caseId": "clean-integral",
+      "observedRules": [],
+      "toolVersions": [],
+      "milliseconds": 4695,
+      "scanId": "cd3fa920-5d78-437c-9f18-00e8fc21f99f",
+      "commit": "c213d2359c5ccd764d5335ffc1c709eacefbc62c",
+      "manifestHash": "ffe50e5ae73ff65fb296e0bb0a4974e0631cf9abea461d99c36b4dbd31255b06"
+    },
+    {
+      "expectedRule": null,
+      "caseId": "clean-floating",
+      "observedRules": [],
+      "toolVersions": [],
+      "milliseconds": 4626,
+      "scanId": "dec28374-7a19-4d6b-bf67-e1329c35b960",
+      "commit": "9875ba17a70631fcd2e142d8feffbd08370c6bfc",
+      "manifestHash": "4b03eabcfb8c70fccf37e83493db00d8913c4f7891bc9f5d299d20529f966fc2"
+    },
+    {
+      "expectedRule": null,
+      "caseId": "clean-dimensions",
+      "observedRules": [],
+      "toolVersions": [],
+      "milliseconds": 4897,
+      "scanId": "784913e0-e5de-48a3-aed8-b14984717b87",
+      "commit": "f44400212c38a6ae7497b97a8c32b7d4a6b4749e",
+      "manifestHash": "5c7d7d946a57da7df1660a64e2c6df91945590e35157a92dbdb4bdf67428a181"
+    },
+    {
+      "expectedRule": null,
+      "caseId": "clean-text",
+      "observedRules": [],
+      "toolVersions": [],
+      "milliseconds": 4935,
+      "scanId": "40975db8-f9a4-498d-860a-f50c133b541a",
+      "commit": "00276612215eb21faac53d1d113c454c58ff98cb",
+      "manifestHash": "f8321cdd428cc581ce1873ef8386b1648c12eb10a57a8233f3c8367f5e80d7fc"
+    }
+  ],
+  "limitations": [
+    "Two literal-rule families only",
+    "Static semantics, runtime reachability unknown",
+    "Small synthetic set; not general defect recall",
+    "RSS and CPU usage not measured"
+  ]
+}

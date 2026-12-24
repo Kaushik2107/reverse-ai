@@ -52,6 +52,9 @@ class StaticScanTest extends FoundationTest {
                 .andExpect(status().isOk()).andExpect(jsonPath("$.results[0].path").value("Example.java")).andExpect(jsonPath("$.graphNeighborhood.length()").value(2)).andExpect(jsonPath("$.commit").value(bad));
             mvc.perform(get("/api/v1/scans/"+badScan+"/retrieve?query=value").with(httpBasic("beta","test-only-beta"))).andExpect(status().isNotFound());
             mvc.perform(get("/api/v1/scans/"+badScan+"/retrieve?query=value&topK=100").with(httpBasic("alpha","test-only-alpha"))).andExpect(status().isBadRequest());
+            mvc.perform(get("/api/v1/scans/"+badScan+"/retrieve?query=value&mode=UNKNOWN").with(httpBasic("alpha","test-only-alpha"))).andExpect(status().isBadRequest());
+            mvc.perform(get("/api/v1/scans/"+badScan+"/retrieve?query=value&mode=LEXICAL&graph=false").with(httpBasic("alpha","test-only-alpha")))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.graphNeighborhood.length()").value(0));
             mvc.perform(get("/api/v1/scans/"+badScan+"/graph").with(httpBasic("alpha","test-only-alpha"))).andExpect(status().isOk()).andExpect(jsonPath("$.nodes.length()").value(2));
             mvc.perform(post("/api/v1/scans/"+badScan+"/agent-plan").with(csrf()).with(httpBasic("alpha","test-only-alpha")).contentType("application/json").content("{\"query\":\"value\"}"))
                 .andExpect(status().isForbidden());
@@ -63,6 +66,9 @@ class StaticScanTest extends FoundationTest {
             db.update("insert into agent_plans(id,tenant_id,scan_id,provider,model,plan,execution_status) values (?,?,?,'test-only','injected-test-plan',?::jsonb,'QUEUED')",planId,first,badScan,mapper.writeValueAsString(plan));
             var agentFlow=client.newWorkflowStub(AgentWorkflow.class,WorkflowOptions.newBuilder().setWorkflowId("plan-"+planId).setTaskQueue("reverse-ai-static-v1").build());
             assertEquals("COMPLETED",agentFlow.execute(planId.toString()));
+            assertTrue(client.fetchHistory("plan-"+planId).getEvents().stream().filter(event->event.hasActivityTaskScheduledEventAttributes())
+                .map(event->event.getActivityTaskScheduledEventAttributes()).anyMatch(activity->activity.getActivityType().getName().equals("Task")
+                    && activity.getStartToCloseTimeout().getSeconds()==30 && activity.getScheduleToCloseTimeout().getSeconds()==30));
             assertEquals(2,db.queryForObject("select count(*) from agent_tasks where plan_id=? and status='SUCCEEDED'",Integer.class,planId));
             assertTrue(agents.task(planId.toString(),"verify"));
             assertEquals(2,db.queryForObject("select count(*) from agent_tasks where plan_id=?",Integer.class,planId));

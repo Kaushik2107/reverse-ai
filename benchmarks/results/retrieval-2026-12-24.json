@@ -1,0 +1,499 @@
+{
+  "scanId": "69c34cf6-9a4e-4179-bb73-1bf4640ba088",
+  "commit": "f2be34e27759b36cd46b82683760d828acdcf909",
+  "modelDigest": "7907646426070047a77226ac3e684fbbe8410524f7b4a74d02837e43f2146bab",
+  "indexedChunks": 24,
+  "totalChunks": 24,
+  "metrics": [
+    {
+      "mode": "LEXICAL",
+      "graph": false,
+      "queries": 12,
+      "hitsAt5": 0,
+      "recallAt5": 0,
+      "mrr": 0.0,
+      "totalMilliseconds": 1004,
+      "p50Milliseconds": 78,
+      "p95Milliseconds": 122,
+      "ranks": [
+        {
+          "returnedCharacters": 0,
+          "rank": 0,
+          "expectedPath": "SeatReservation.java",
+          "graphNodes": 0,
+          "expectedEndLine": 1,
+          "expectedMethod": "reserveSeats",
+          "expectedStartLine": 1
+        },
+        {
+          "returnedCharacters": 0,
+          "rank": 0,
+          "expectedPath": "RefundCalculation.java",
+          "graphNodes": 0,
+          "expectedEndLine": 1,
+          "expectedMethod": "calculateRefund",
+          "expectedStartLine": 1
+        },
+        {
+          "returnedCharacters": 0,
+          "rank": 0,
+          "expectedPath": "SalesTax.java",
+          "graphNodes": 0,
+          "expectedEndLine": 1,
+          "expectedMethod": "calculateSalesTax",
+          "expectedStartLine": 1
+        },
+        {
+          "returnedCharacters": 0,
+          "rank": 0,
+          "expectedPath": "StockDelivery.java",
+          "graphNodes": 0,
+          "expectedEndLine": 1,
+          "expectedMethod": "receiveInventoryDelivery",
+          "expectedStartLine": 1
+        },
+        {
+          "returnedCharacters": 0,
+          "rank": 0,
+          "expectedPath": "InvoiceTotal.java",
+          "graphNodes": 0,
+          "expectedEndLine": 1,
+          "expectedMethod": "calculateInvoiceTotal",
+          "expectedStartLine": 1
+        },
+        {
+          "returnedCharacters": 0,
+          "rank": 0,
+          "expectedPath": "AgeRestriction.java",
+          "graphNodes": 0,
+          "expectedEndLine": 1,
+          "expectedMethod": "meetsMinimumAge",
+          "expectedStartLine": 1
+        },
+        {
+          "returnedCharacters": 0,
+          "rank": 0,
+          "expectedPath": "PaymentAuthorization.java",
+          "graphNodes": 0,
+          "expectedEndLine": 1,
+          "expectedMethod": "canAuthorizePayment",
+          "expectedStartLine": 1
+        },
+        {
+          "returnedCharacters": 0,
+          "rank": 0,
+          "expectedPath": "DurationConversion.java",
+          "graphNodes": 0,
+          "expectedEndLine": 1,
+          "expectedMethod": "convertMinutesToSeconds",
+          "expectedStartLine": 1
+        },
+        {
+          "returnedCharacters": 0,
+          "rank": 0,
+          "expectedPath": "DiscountAmount.java",
+          "graphNodes": 0,
+          "expectedEndLine": 1,
+          "expectedMethod": "calculateDiscountAmount",
+          "expectedStartLine": 1
+        },
+        {
+          "returnedCharacters": 0,
+          "rank": 0,
+          "expectedPath": "TokenExpiry.java",
+          "graphNodes": 0,
+          "expectedEndLine": 1,
+          "expectedMethod": "isAuthenticationTokenExpired",
+          "expectedStartLine": 1
+        },
+        {
+          "returnedCharacters": 0,
+          "rank": 0,
+          "expectedPath": "ShipmentLength.java",
+          "graphNodes": 0,
+          "expectedEndLine": 1,
+          "expectedMethod": "sumParcelLengths",
+          "expectedStartLine": 1
+        },
+        {
+          "returnedCharacters": 0,
+          "rank": 0,
+          "expectedPath": "RequestQuota.java",
+          "graphNodes": 0,
+          "expectedEndLine": 1,
+          "expectedMethod": "remainingRequestQuota",
+          "expectedStartLine": 1
+        }
+      ]
+    },
+    {
+      "mode": "VECTOR",
+      "graph": false,
+      "queries": 12,
+      "hitsAt5": 12,
+      "recallAt5": 1,
+      "mrr": 1.0,
+      "totalMilliseconds": 4506,
+      "p50Milliseconds": 354,
+      "p95Milliseconds": 589,
+      "ranks": [
+        {
+          "returnedCharacters": 560,
+          "rank": 1,
+          "expectedPath": "SeatReservation.java",
+          "graphNodes": 0,
+          "expectedEndLine": 1,
+          "expectedMethod": "reserveSeats",
+          "expectedStartLine": 1
+        },
+        {
+          "returnedCharacters": 574,
+          "rank": 1,
+          "expectedPath": "RefundCalculation.java",
+          "graphNodes": 0,
+          "expectedEndLine": 1,
+          "expectedMethod": "calculateRefund",
+          "expectedStartLine": 1
+        },
+        {
+          "returnedCharacters": 548,
+          "rank": 1,
+          "expectedPath": "SalesTax.java",
+          "graphNodes": 0,
+          "expectedEndLine": 1,
+          "expectedMethod": "calculateSalesTax",
+          "expectedStartLine": 1
+        },
+        {
+          "returnedCharacters": 648,
+          "rank": 1,
+          "expectedPath": "StockDelivery.java",
+          "graphNodes": 0,
+          "expectedEndLine": 1,
+          "expectedMethod": "receiveInventoryDelivery",
+          "expectedStartLine": 1
+        },
+        {
+          "returnedCharacters": 557,
+          "rank": 1,
+          "expectedPath": "InvoiceTotal.java",
+          "graphNodes": 0,
+          "expectedEndLine": 1,
+          "expectedMethod": "calculateInvoiceTotal",
+          "expectedStartLine": 1
+        },
+        {
+          "returnedCharacters": 589,
+          "rank": 1,
+          "expectedPath": "AgeRestriction.java",
+          "graphNodes": 0,
+          "expectedEndLine": 1,
+          "expectedMethod": "meetsMinimumAge",
+          "expectedStartLine": 1
+        },
+        {
+          "returnedCharacters": 576,
+          "rank": 1,
+          "expectedPath": "PaymentAuthorization.java",
+          "graphNodes": 0,
+          "expectedEndLine": 1,
+          "expectedMethod": "canAuthorizePayment",
+          "expectedStartLine": 1
+        },
+        {
+          "returnedCharacters": 621,
+          "rank": 1,
+          "expectedPath": "DurationConversion.java",
+          "graphNodes": 0,
+          "expectedEndLine": 1,
+          "expectedMethod": "convertMinutesToSeconds",
+          "expectedStartLine": 1
+        },
+        {
+          "returnedCharacters": 591,
+          "rank": 1,
+          "expectedPath": "DiscountAmount.java",
+          "graphNodes": 0,
+          "expectedEndLine": 1,
+          "expectedMethod": "calculateDiscountAmount",
+          "expectedStartLine": 1
+        },
+        {
+          "returnedCharacters": 571,
+          "rank": 1,
+          "expectedPath": "TokenExpiry.java",
+          "graphNodes": 0,
+          "expectedEndLine": 1,
+          "expectedMethod": "isAuthenticationTokenExpired",
+          "expectedStartLine": 1
+        },
+        {
+          "returnedCharacters": 631,
+          "rank": 1,
+          "expectedPath": "ShipmentLength.java",
+          "graphNodes": 0,
+          "expectedEndLine": 1,
+          "expectedMethod": "sumParcelLengths",
+          "expectedStartLine": 1
+        },
+        {
+          "returnedCharacters": 530,
+          "rank": 1,
+          "expectedPath": "RequestQuota.java",
+          "graphNodes": 0,
+          "expectedEndLine": 1,
+          "expectedMethod": "remainingRequestQuota",
+          "expectedStartLine": 1
+        }
+      ]
+    },
+    {
+      "mode": "HYBRID",
+      "graph": false,
+      "queries": 12,
+      "hitsAt5": 12,
+      "recallAt5": 1,
+      "mrr": 1.0,
+      "totalMilliseconds": 6337,
+      "p50Milliseconds": 588,
+      "p95Milliseconds": 703,
+      "ranks": [
+        {
+          "returnedCharacters": 560,
+          "rank": 1,
+          "expectedPath": "SeatReservation.java",
+          "graphNodes": 0,
+          "expectedEndLine": 1,
+          "expectedMethod": "reserveSeats",
+          "expectedStartLine": 1
+        },
+        {
+          "returnedCharacters": 574,
+          "rank": 1,
+          "expectedPath": "RefundCalculation.java",
+          "graphNodes": 0,
+          "expectedEndLine": 1,
+          "expectedMethod": "calculateRefund",
+          "expectedStartLine": 1
+        },
+        {
+          "returnedCharacters": 548,
+          "rank": 1,
+          "expectedPath": "SalesTax.java",
+          "graphNodes": 0,
+          "expectedEndLine": 1,
+          "expectedMethod": "calculateSalesTax",
+          "expectedStartLine": 1
+        },
+        {
+          "returnedCharacters": 648,
+          "rank": 1,
+          "expectedPath": "StockDelivery.java",
+          "graphNodes": 0,
+          "expectedEndLine": 1,
+          "expectedMethod": "receiveInventoryDelivery",
+          "expectedStartLine": 1
+        },
+        {
+          "returnedCharacters": 557,
+          "rank": 1,
+          "expectedPath": "InvoiceTotal.java",
+          "graphNodes": 0,
+          "expectedEndLine": 1,
+          "expectedMethod": "calculateInvoiceTotal",
+          "expectedStartLine": 1
+        },
+        {
+          "returnedCharacters": 589,
+          "rank": 1,
+          "expectedPath": "AgeRestriction.java",
+          "graphNodes": 0,
+          "expectedEndLine": 1,
+          "expectedMethod": "meetsMinimumAge",
+          "expectedStartLine": 1
+        },
+        {
+          "returnedCharacters": 576,
+          "rank": 1,
+          "expectedPath": "PaymentAuthorization.java",
+          "graphNodes": 0,
+          "expectedEndLine": 1,
+          "expectedMethod": "canAuthorizePayment",
+          "expectedStartLine": 1
+        },
+        {
+          "returnedCharacters": 621,
+          "rank": 1,
+          "expectedPath": "DurationConversion.java",
+          "graphNodes": 0,
+          "expectedEndLine": 1,
+          "expectedMethod": "convertMinutesToSeconds",
+          "expectedStartLine": 1
+        },
+        {
+          "returnedCharacters": 591,
+          "rank": 1,
+          "expectedPath": "DiscountAmount.java",
+          "graphNodes": 0,
+          "expectedEndLine": 1,
+          "expectedMethod": "calculateDiscountAmount",
+          "expectedStartLine": 1
+        },
+        {
+          "returnedCharacters": 571,
+          "rank": 1,
+          "expectedPath": "TokenExpiry.java",
+          "graphNodes": 0,
+          "expectedEndLine": 1,
+          "expectedMethod": "isAuthenticationTokenExpired",
+          "expectedStartLine": 1
+        },
+        {
+          "returnedCharacters": 631,
+          "rank": 1,
+          "expectedPath": "ShipmentLength.java",
+          "graphNodes": 0,
+          "expectedEndLine": 1,
+          "expectedMethod": "sumParcelLengths",
+          "expectedStartLine": 1
+        },
+        {
+          "returnedCharacters": 530,
+          "rank": 1,
+          "expectedPath": "RequestQuota.java",
+          "graphNodes": 0,
+          "expectedEndLine": 1,
+          "expectedMethod": "remainingRequestQuota",
+          "expectedStartLine": 1
+        }
+      ]
+    },
+    {
+      "mode": "HYBRID",
+      "graph": true,
+      "queries": 12,
+      "hitsAt5": 12,
+      "recallAt5": 1,
+      "mrr": 1.0,
+      "totalMilliseconds": 6409,
+      "p50Milliseconds": 505,
+      "p95Milliseconds": 799,
+      "ranks": [
+        {
+          "returnedCharacters": 560,
+          "rank": 1,
+          "expectedPath": "SeatReservation.java",
+          "graphNodes": 10,
+          "expectedEndLine": 1,
+          "expectedMethod": "reserveSeats",
+          "expectedStartLine": 1
+        },
+        {
+          "returnedCharacters": 574,
+          "rank": 1,
+          "expectedPath": "RefundCalculation.java",
+          "graphNodes": 10,
+          "expectedEndLine": 1,
+          "expectedMethod": "calculateRefund",
+          "expectedStartLine": 1
+        },
+        {
+          "returnedCharacters": 548,
+          "rank": 1,
+          "expectedPath": "SalesTax.java",
+          "graphNodes": 10,
+          "expectedEndLine": 1,
+          "expectedMethod": "calculateSalesTax",
+          "expectedStartLine": 1
+        },
+        {
+          "returnedCharacters": 648,
+          "rank": 1,
+          "expectedPath": "StockDelivery.java",
+          "graphNodes": 10,
+          "expectedEndLine": 1,
+          "expectedMethod": "receiveInventoryDelivery",
+          "expectedStartLine": 1
+        },
+        {
+          "returnedCharacters": 557,
+          "rank": 1,
+          "expectedPath": "InvoiceTotal.java",
+          "graphNodes": 10,
+          "expectedEndLine": 1,
+          "expectedMethod": "calculateInvoiceTotal",
+          "expectedStartLine": 1
+        },
+        {
+          "returnedCharacters": 589,
+          "rank": 1,
+          "expectedPath": "AgeRestriction.java",
+          "graphNodes": 10,
+          "expectedEndLine": 1,
+          "expectedMethod": "meetsMinimumAge",
+          "expectedStartLine": 1
+        },
+        {
+          "returnedCharacters": 576,
+          "rank": 1,
+          "expectedPath": "PaymentAuthorization.java",
+          "graphNodes": 10,
+          "expectedEndLine": 1,
+          "expectedMethod": "canAuthorizePayment",
+          "expectedStartLine": 1
+        },
+        {
+          "returnedCharacters": 621,
+          "rank": 1,
+          "expectedPath": "DurationConversion.java",
+          "graphNodes": 10,
+          "expectedEndLine": 1,
+          "expectedMethod": "convertMinutesToSeconds",
+          "expectedStartLine": 1
+        },
+        {
+          "returnedCharacters": 591,
+          "rank": 1,
+          "expectedPath": "DiscountAmount.java",
+          "graphNodes": 10,
+          "expectedEndLine": 1,
+          "expectedMethod": "calculateDiscountAmount",
+          "expectedStartLine": 1
+        },
+        {
+          "returnedCharacters": 571,
+          "rank": 1,
+          "expectedPath": "TokenExpiry.java",
+          "graphNodes": 10,
+          "expectedEndLine": 1,
+          "expectedMethod": "isAuthenticationTokenExpired",
+          "expectedStartLine": 1
+        },
+        {
+          "returnedCharacters": 631,
+          "rank": 1,
+          "expectedPath": "ShipmentLength.java",
+          "graphNodes": 10,
+          "expectedEndLine": 1,
+          "expectedMethod": "sumParcelLengths",
+          "expectedStartLine": 1
+        },
+        {
+          "returnedCharacters": 530,
+          "rank": 1,
+          "expectedPath": "RequestQuota.java",
+          "graphNodes": 10,
+          "expectedEndLine": 1,
+          "expectedMethod": "remainingRequestQuota",
+          "expectedStartLine": 1
+        }
+      ]
+    }
+  ],
+  "timestamp": "2026-12-24T18:04:45.1279671+00:00",
+  "limitations": [
+    "Small initial synthetic validation set",
+    "No scale or enterprise latency claim",
+    "Not a held-out production benchmark"
+  ]
+}

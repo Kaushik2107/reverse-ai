@@ -1,0 +1,10 @@
+[
+  {"id":"integral-division","source":"class Subject { int value(){return 17/0;} }","rule":"JAVA_INTEGRAL_ZERO_DIVISOR"},
+  {"id":"long-remainder","source":"class Subject { long value(){return 17L%0L;} }","rule":"JAVA_INTEGRAL_ZERO_DIVISOR"},
+  {"id":"negative-dimension","source":"class Subject { int[] value(){return new int[-2];} }","rule":"JAVA_NEGATIVE_ARRAY_SIZE"},
+  {"id":"nested-dimension","source":"class Subject { int[][] value(){return new int[3][-7];} }","rule":"JAVA_NEGATIVE_ARRAY_SIZE"},
+  {"id":"clean-integral","source":"class Subject { int value(){return 17/2;} }","rule":null},
+  {"id":"clean-floating","source":"class Subject { double value(){return 17.0/0.0;} }","rule":null},
+  {"id":"clean-dimensions","source":"class Subject { int[] value(){return new int[0];} }","rule":null},
+  {"id":"clean-text","source":"class Subject { String value(){return \"17/0 new int[-2]\";} /* 17/0 */ }","rule":null}
+]

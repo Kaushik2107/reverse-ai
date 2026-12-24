@@ -35,3 +35,17 @@ Browser: `npx playwright install chromium`, then `npx playwright test` in fronte
 V1–V3 migrations are append-only. Back up retained databases before upgrades; recover by forward correction migrations or tested backup restore. Never enable Flyway clean or delete volumes casually. `docker compose down` stops infrastructure and retains named volumes.
 
 M2–M5 are not yet delivered. See IMPLEMENTATION_STATUS.md for exact evidence, gates and limitations.
+
+## Local embeddings and retrieval gate
+
+Run `./scripts/setup-embeddings.ps1` to download the digest-pinned Ollama runtime and BGE-M3 weights into the project-owned Docker volume. A temporary download container receives no source or credentials. The serving container runs without root, with a read-only filesystem, two CPUs/3 GiB ceiling and an internal-only network; its API binds host loopback 11434. This is a trusted local embedding service, not hardened arbitrary-code execution.
+
+Vector schema is enabled by the default Flyway locations; static/lexical analysis works without an installed model. Missing embedding prerequisites fail explicitly. After model setup, run `./scripts/test-retrieval.ps1` against a running backend, prepared synthetic retrieval fixture and private operator environment. It records Recall@5, MRR, per-query ranks, p50/p95 latency and exact model digest in ignored .tools/retrieval-evaluation.json; target initial Recall@5 is 0.80. This is a small synthetic validation set, not an enterprise benchmark.
+
+For real-vector isolation, idempotency, content reuse and deletion checks, with the disposable test database configured run `./scripts/maven.ps1 test '-Dtest=LocalRetrievalAcceptanceIT#realVectorsRemainTenantAndSnapshotScoped' '-Dsurefire.failIfNoSpecifiedTests=false'`. This explicit integration test requires actual BGE-M3 and never substitutes a fake embedding model. A successful compile alone does not pass this gate.
+
+`./scripts/run-backend.ps1 -Database reverse_ai_e2e -Bootstrap` loads private environment values and starts the local app. Bootstrap only for first identity creation; omit it subsequently. Stop the running backend before Maven packaging on Windows to release the JAR lock.
+
+The current embedding API uses the fixed-route gateway described in ADR 0006 because Docker 29 did not publish ports for an internal-only model network. The model container itself still has no external network. Gateway routes allow only tags/embed, cap body size and reject downloads/chat. Run scripts/test-embedding-boundary.ps1 for repeatable configuration and HTTP boundary checks. These checks do not constitute the M7 independent sandbox review.
+
+Retrieval API supports mode=LEXICAL, VECTOR or HYBRID and graph=true/false for measured ablations. Legacy hybrid=true remains supported. AI planning accepts explicit retrievalMode=LEXICAL or HYBRID; HYBRID requires a complete active-model index. Plan grounding metadata stores prompt/context hashes, exact source commit, actual retrieval mode and model coverage. `scripts/test-ai-plan.ps1 -RetrievalMode HYBRID` exercises real local hybrid grounding followed by the configured free external provider under project consent.

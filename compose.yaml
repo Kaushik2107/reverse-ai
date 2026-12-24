@@ -1,4 +1,18 @@
 services:
+  embedding-gateway:
+    build: ./infrastructure/embedding-gateway
+    image: reverse-ai/embedding-gateway:local
+    profiles: [intelligence]
+    depends_on: [embeddings]
+    ports: ["127.0.0.1:11434:11434"]
+    mem_limit: 64m
+    cpus: 0.25
+    pids_limit: 32
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs: ["/tmp:rw,nosuid,nodev,size=16m,uid=10001,gid=10001"]
+    networks: [model-private,model-ingress]
   embeddings:
     image: ollama/ollama@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931
     profiles: [intelligence]
@@ -11,7 +25,7 @@ services:
       OLLAMA_MAX_LOADED_MODELS: "1"
       OLLAMA_MAX_QUEUE: "4"
       OLLAMA_KEEP_ALIVE: 5m
-    ports: ["127.0.0.1:11434:11434"]
+      OLLAMA_NO_CLOUD: "true"
     mem_limit: 3g
     cpus: 2
     pids_limit: 256
@@ -48,11 +62,11 @@ services:
 volumes:
   bge-models:
     name: reverse-ai-bge-models
-    labels:
-      ai.reverse.project: reverse-ai
+    external: true
   postgres-data:
   postgres-vector-data:
   temporal-data:
 networks:
+  model-ingress:
   model-private:
     internal: true

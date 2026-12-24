@@ -1,0 +1,13 @@
+# ADR 0006: isolated CPU embeddings with a fixed-route local gateway
+
+Docker Desktop 4.103.0 / engine 29.10.2 accepted a host port binding on an internal-only network but did not publish a listener. The model itself started correctly and listed the downloaded weights; host HTTP calls failed. This is consistent with upstream Moby discussion 53256. Removing model isolation would contradict local data handling requirements.
+
+Keep Ollama on one internal-only Docker network, non-root with read-only root filesystem, no host binds or application credentials, two CPUs/3 GiB limit, one loaded model and cloud features disabled. Add one small non-root Nginx gateway with an ingress network and the model-private network. Only the gateway publishes 127.0.0.1:11434. Its configuration has two constant upstream routes: GET /api/tags and POST /api/embed. No variable upstream, arbitrary proxy target, model download, generation or chat route is accepted. Input, connections and timeouts are bounded. Gateway limits are 64 MiB/0.25 CPU. Its image copies configuration at build time; no host bind or Docker socket is mounted.
+
+This gateway is trusted platform infrastructure. Its ingress network can route outward, but its static configuration forwards only to the model service. This is not a general hardened sandbox or an independent security review. The model container retains network-level isolation. No external embedding or model fallback is implemented.
+
+Pinned official parent images and the model digest are recorded in compose.yaml, the gateway Dockerfile and benchmark evidence. Installed Ollama version: 0.40.25. BGE-M3 567m digest: 7907646426070047a77226ac3e684fbbe8410524f7b4a74d02837e43f2146bab, 1024 dimensions, 1,157,672,605 bytes.
+
+Verification: scripts/test-embedding-boundary.ps1 exited 0; inspected running identities, resource limits, readonly filesystems, network internal flag, absence of host binds and application credentials, and loopback bindings. Actual /api/pull and /api/chat returned 404, GET /api/embed 405 and oversized POST 413. LocalRetrievalAcceptanceIT passed using actual model inference, native pgvector, partial-index reporting, vector-only/graph-off mode, tenant denial, idempotency, content reuse and snapshot deletion. Initial gateway startup failed on unwritable default fastcgi temp path; all temp paths were moved to bounded tmpfs, and readiness/retests passed. That failed attempt was not an acceptance pass.
+
+Sources: https://github.com/moby/moby/discussions/53256 ; https://docs.docker.com/engine/network/port-publishing/ ; https://docs.ollama.com/linux ; https://hub.docker.com/_/nginx

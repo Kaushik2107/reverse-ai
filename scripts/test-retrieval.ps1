@@ -18,7 +18,7 @@ $grant=Invoke-RetrievalApi "projects/$($project.id)/scope-grants" @{fixture='ret
 $scan=Invoke-RetrievalApi "projects/$($project.id)/scans" @{scopeGrantId=$grant.id}
 for($attempt=0;$attempt -lt 30;$attempt++){
     $scan=Invoke-RetrievalApi "scans/$($scan.id)"
-    if($scan.status -in @('COMPLETED','FAILED','CANCELLED')){break}
+    if($scan.status -in @('COMPLETED','PARTIAL','FAILED','CANCELLED')){break}
     Start-Sleep -Milliseconds 500
 }
 if($scan.status -ne 'COMPLETED'){throw 'Static index did not complete'}
@@ -27,21 +27,30 @@ for($batch=0;$batch -lt 5 -and $indexed.remaining -gt 0;$batch++){$indexed=Invok
 if($indexed.remaining -gt 0){throw 'Embedding index did not finish within bounded evaluation batches'}
 $truth=Get-Content "$repoRoot/benchmarks/ground-truth/retrieval.json" -Raw|ConvertFrom-Json
 $metrics=@()
-foreach($hybrid in @($false,$true)) {
-    $hits=0;$reciprocalRanks=0.0;$watch=[Diagnostics.Stopwatch]::StartNew()
+foreach($configuration in @(@{mode='LEXICAL';graph=$false},@{mode='VECTOR';graph=$false},@{mode='HYBRID';graph=$false},@{mode='HYBRID';graph=$true})) {
+    $hits=0;$reciprocalRanks=0.0;$latencies=@();$ranks=@();$watch=[Diagnostics.Stopwatch]::StartNew()
     foreach($case in $truth) {
         $query=[Uri]::EscapeDataString($case.query)
-        $result=Invoke-RetrievalApi "scans/$($scan.id)/retrieve?query=$query&topK=5&maxCharacters=6000&hybrid=$($hybrid.ToString().ToLowerInvariant())"
+        $queryWatch=[Diagnostics.Stopwatch]::StartNew()
+        $result=Invoke-RetrievalApi "scans/$($scan.id)/retrieve?query=$query&topK=5&maxCharacters=6000&mode=$($configuration.mode)&graph=$($configuration.graph.ToString().ToLowerInvariant())"
+        $queryWatch.Stop();$latencies+=$queryWatch.ElapsedMilliseconds
         if($result.commit -ne $env:RETRIEVAL_FIXTURE_COMMIT){throw 'Wrong source provenance'}
-        if($hybrid -and $result.mode -ne 'HYBRID_RRF'){throw 'Hybrid retrieval degraded during evaluation'}
+        $expectedMode=if($configuration.mode -eq 'HYBRID'){'HYBRID_RRF'}else{$configuration.mode}
+        if($result.mode -ne $expectedMode){throw 'Retrieval mode degraded during evaluation'}
+        if(!$configuration.graph -and @($result.graphNeighborhood).Count -ne 0){throw 'Graph-disabled ablation returned graph context'}
         $rank=0
-        for($i=0;$i -lt @($result.results).Count;$i++){if($result.results[$i].path -eq $case.path){$rank=$i+1;break}}
+        for($i=0;$i -lt @($result.results).Count;$i++){
+            $span=$result.results[$i]
+            if($span.path -eq $case.path -and $span.symbol.StartsWith($case.method+'(') -and $span.start_line -eq 1 -and $span.end_line -eq 1){$rank=$i+1;break}
+        }
         if($rank -gt 0){$hits++;$reciprocalRanks+=1.0/$rank}
+        $ranks+=@{expectedPath=$case.path;expectedMethod=$case.method;expectedStartLine=1;expectedEndLine=1;rank=$rank;graphNodes=@($result.graphNeighborhood).Count;returnedCharacters=$result.returnedCharacters}
     }
     $watch.Stop()
-    $metrics+=[ordered]@{mode=$(if($hybrid){'HYBRID_RRF'}else{'LEXICAL'});queries=$truth.Count;hitsAt5=$hits;recallAt5=$hits/$truth.Count;mrr=$reciprocalRanks/$truth.Count;totalMilliseconds=$watch.ElapsedMilliseconds}
+    $sorted=@($latencies|Sort-Object)
+    $metrics+=[ordered]@{mode=$configuration.mode;graph=$configuration.graph;queries=$truth.Count;hitsAt5=$hits;recallAt5=$hits/$truth.Count;mrr=$reciprocalRanks/$truth.Count;totalMilliseconds=$watch.ElapsedMilliseconds;p50Milliseconds=$sorted[[Math]::Ceiling($sorted.Count*0.50)-1];p95Milliseconds=$sorted[[Math]::Ceiling($sorted.Count*0.95)-1];ranks=$ranks}
 }
-$report=[ordered]@{scanId=$scan.id;commit=$env:RETRIEVAL_FIXTURE_COMMIT;indexed=$indexed.indexed;metrics=$metrics;timestamp=[DateTimeOffset]::UtcNow.ToString('o');limitations=@('Small initial synthetic validation set','No scale or enterprise latency claim','Not a held-out production benchmark')}
+$report=[ordered]@{scanId=$scan.id;commit=$env:RETRIEVAL_FIXTURE_COMMIT;modelDigest=$indexed.modelDigest;indexedChunks=$indexed.indexedForModel;totalChunks=$indexed.totalChunks;metrics=$metrics;timestamp=[DateTimeOffset]::UtcNow.ToString('o');limitations=@('Small initial synthetic validation set','No scale or enterprise latency claim','Not a held-out production benchmark')}
 $report|ConvertTo-Json -Depth 10|Set-Content "$repoRoot/.tools/retrieval-evaluation.json"
 $report|ConvertTo-Json -Depth 10
-if($metrics[1].recallAt5 -lt 0.8){throw 'Initial hybrid Recall@5 gate did not reach 0.80'}
+if($metrics[3].recallAt5 -lt 0.8){throw 'Initial hybrid Recall@5 gate did not reach 0.80'}

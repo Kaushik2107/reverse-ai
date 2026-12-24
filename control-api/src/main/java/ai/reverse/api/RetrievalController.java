@@ -12,9 +12,9 @@ class RetrievalController {
     private final JdbcTemplate db;private final CodeRetrieval retrieval;
     RetrievalController(JdbcTemplate db,CodeRetrieval retrieval){this.db=db;this.retrieval=retrieval;}
     @GetMapping("/retrieve") Map<String,Object> retrieve(@AuthenticationPrincipal Security.Identity user,@PathVariable UUID id,@RequestParam String query,
-            @RequestParam(defaultValue="5") int topK,@RequestParam(defaultValue="6000") int maxCharacters,@RequestParam(defaultValue="false") boolean hybrid) {
+            @RequestParam(defaultValue="5") int topK,@RequestParam(defaultValue="6000") int maxCharacters,@RequestParam(defaultValue="false") boolean hybrid,@RequestParam(required=false) String mode,@RequestParam(defaultValue="true") boolean graph) {
         authorize(user,id);
-        try{return retrieval.retrieve(user.tenant,id,query,topK,maxCharacters,hybrid);}
+        try{return retrieval.retrieve(user.tenant,id,query,topK,maxCharacters,mode==null?(hybrid?"HYBRID":"LEXICAL"):mode,graph);}
         catch(IllegalArgumentException invalid){throw new ResponseStatusException(HttpStatus.BAD_REQUEST);}
         catch(IllegalStateException unavailable){throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE);}
     }

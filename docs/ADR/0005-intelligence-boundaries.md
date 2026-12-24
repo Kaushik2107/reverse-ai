@@ -11,3 +11,5 @@ AI plans are strict typed JSON, evidence-bound and acyclic. Two capabilities are
 Real hybrid retrieval quality, BGE availability and full adaptive multi-wave/coverage evaluation remain gated work. The initial dynamic DAG is one bounded plan, not unbounded autonomous spawning.
 
 Sources: https://docs.spring.io/spring-ai/reference/1.1/api/chat/google-genai-chat.html ; https://ai.google.dev/gemini-api/docs/openai ; https://console.groq.com/docs/openai ; https://ollama.com/library/bge-m3 ; https://github.com/pgvector/pgvector ; https://docs.temporal.io/develop/java/best-practices/testing-suite
+
+Current initial M2 gates are verified: actual local BGE-M3/native pgvector, exact scoped vector/lexical/hybrid ablations, declaration graph, real consented hybrid-grounded Gemini plan and Temporal execution. See benchmark reports and IMPLEMENTATION_STATUS.md. The vector schema is enabled in the local default Flyway locations; model inference remains unavailable unless real local setup is ready. Full adaptive feedback/risk-calibrated waves are unfinished broader platform scope. No runtime capability is implied by the M2 result.

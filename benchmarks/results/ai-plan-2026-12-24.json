@@ -1,0 +1,26 @@
+{
+  "scanId": "f3ff57ec-98dd-41a1-95b0-6ca7dd8d1920",
+  "planId": "31f87dbf-395e-403f-85e0-30289dc6106b",
+  "provider": "gemini",
+  "grounding": {
+    "taskHash": "9bc9054a49022554b1c8856c9c0666dafe234c5591c48e78ba4b8cfd24ee22e5",
+    "promptVersion": "supervisor-static-v1",
+    "sourceCommit": "4c427d0ba192820764716d3870a3d555a6759dab",
+    "retrievalCoverage": {
+      "discovered": 1,
+      "parsed": 1,
+      "parse_failed": 0,
+      "totalChunks": 1,
+      "vectorRequested": true,
+      "vectorChunksForActiveModel": 1,
+      "modelDigest": "7907646426070047a77226ac3e684fbbe8410524f7b4a74d02837e43f2146bab"
+    },
+    "contextHash": "cac9d323bd6091ff453278a5b63dd5c3bffc9e7bac58c81e285ebad05adba987",
+    "retrievalMode": "HYBRID_RRF",
+    "evidenceCount": 1
+  },
+  "schemaValidated": true,
+  "status": "COMPLETED",
+  "taskCount": 2,
+  "timestamp": "2026-12-24T18:07:14.5566812+00:00"
+}

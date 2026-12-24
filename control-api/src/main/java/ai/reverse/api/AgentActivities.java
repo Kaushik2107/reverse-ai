@@ -33,17 +33,23 @@ class AgentActivities implements AgentWorkflow.Activities {
         var prior=db.queryForList("select status from agent_tasks where tenant_id=? and plan_id=? and task_id=?",tenant,id,taskId);
         if(!prior.isEmpty())return "SUCCEEDED".equals(prior.get(0).get("status"));
         try {
+            long deadline=System.nanoTime()+java.time.Duration.ofSeconds(task.wallSeconds()).toNanos();
             Map<String,Object> result;
             if(task.capability().equals("retrieval.lexical.v1")) result=retrieval.retrieve(tenant,scan,task.query(),5,Math.min(task.maxTokens()*2,4000),false);
             else if(task.capability().equals("java.static.literal.v1")) {
-                long deadline=System.nanoTime()+java.time.Duration.ofSeconds(task.wallSeconds()).toNanos();
                 var snapshot=new PinnedSourceReader().inspect(fixtures.gitDirectory((String)row.get("fixture")),((String)row.get("commit_sha")).strip(),new PinnedSourceReader.Limits(10000,268435456,2097152),()->System.nanoTime()>deadline || "CANCEL_REQUESTED".equals(db.queryForObject("select execution_status from agent_plans where id=?",String.class,id)));
                 Set<String> paths=new HashSet<>();
                 for(UUID evidence:task.evidenceIds())paths.add(db.queryForObject("select path from code_chunks where tenant_id=? and scan_id=? and id=?",String.class,tenant,scan,evidence));
                 var observations=snapshot.files().stream().filter(f->paths.contains(f.path())).flatMap(file->file.issues().stream().map(issue->Map.of("path",file.path(),"commit",snapshot.commit(),"issue",issue))).toList();
                 result=Map.of("verificationMethod","STATIC","observations",observations,"runtimeExecuted",false);
             } else throw new IllegalArgumentException("CAPABILITY_DENIED");
-            db.update("insert into agent_tasks(tenant_id,plan_id,task_id,status,result) values (?,?,?,'SUCCEEDED',?::jsonb) on conflict do nothing",tenant,id,taskId,json.writeValueAsString(result));return true;
+            String encoded=json.writeValueAsString(result);
+            return Boolean.TRUE.equals(tx.execute(transaction->{
+                String state=db.queryForObject("select execution_status from agent_plans where id=? for update",String.class,id);
+                if(System.nanoTime()>deadline || Set.of("CANCEL_REQUESTED","CANCELLED","FAILED","COMPLETED").contains(state))return false;
+                int written=db.update("insert into agent_tasks(tenant_id,plan_id,task_id,status,result) select ?,?,?,'SUCCEEDED',?::jsonb where exists(select 1 from scans s join scope_grants g on g.tenant_id=s.tenant_id and g.id=s.scope_grant_id where s.tenant_id=? and s.id=? and g.state='APPROVED' and g.expires_at>now()) on conflict do nothing",tenant,id,taskId,encoded,tenant,scan);
+                return written==1 || db.queryForObject("select count(*) from agent_tasks where tenant_id=? and plan_id=? and task_id=? and status='SUCCEEDED'",Integer.class,tenant,id,taskId)==1;
+            }));
         } catch(Exception failure) {
             db.update("insert into agent_tasks(tenant_id,plan_id,task_id,status,result) values (?,?,?,'FAILED','{\"reason\":\"CAPABILITY_EXECUTION_FAILED\"}') on conflict do nothing",tenant,id,taskId);return false;
         }

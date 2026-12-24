@@ -8,6 +8,12 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /** Test-only injected ChatModel implementations; no fake provider is installed in production. */
 class QuotaModelRouterTest {
+    @Test void springAiLeadingStatusIsClassifiedWithoutExposingResponseBody() {
+        ChatModel unavailable=prompt->{throw new org.springframework.ai.retry.TransientAiException("503 - sensitive provider body must remain private");};
+        var router=new QuotaModelRouter(List.of(new QuotaModelRouter.Provider("gemini","configured",unavailable,true)),(provider,tokens)->true);
+        var failure=assertThrows(QuotaModelRouter.Unavailable.class,()->router.complete("test","",false,false));
+        assertEquals("PROVIDER_HTTP_503",failure.getMessage());
+    }
     @Test void provider429CanOnlyFailOverToExplicitFreeSecondary() {
         var failures=new java.util.ArrayList<String>();
         ChatModel primary=prompt->{throw new org.springframework.web.client.RestClientResponseException("HTTP 429",429,"Quota",null,new byte[0],java.nio.charset.StandardCharsets.UTF_8);};

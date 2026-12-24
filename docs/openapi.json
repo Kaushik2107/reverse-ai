@@ -910,6 +910,25 @@
             "schema": {
               "type": "boolean"
             }
+          },
+          {
+            "in": "query",
+            "name": "mode",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "LEXICAL",
+                "VECTOR",
+                "HYBRID"
+              ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "graph",
+            "schema": {
+              "type": "boolean"
+            }
           }
         ]
       }
@@ -1074,6 +1093,13 @@
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 1000
+                  },
+                  "retrievalMode": {
+                    "type": "string",
+                    "enum": [
+                      "LEXICAL",
+                      "HYBRID"
+                    ]
                   }
                 },
                 "required": [

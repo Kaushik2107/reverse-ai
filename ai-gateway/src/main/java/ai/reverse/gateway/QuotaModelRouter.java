@@ -53,6 +53,8 @@ public final class QuotaModelRouter {
             if(message!=null) {
                 var matcher=java.util.regex.Pattern.compile("(?i)(?:HTTP\\s*|status\\s*[:=]?\\s*)([45][0-9]{2})").matcher(message);
                 if(matcher.find())return "PROVIDER_HTTP_"+matcher.group(1);
+                var leadingStatus=java.util.regex.Pattern.compile("^\\s*([45][0-9]{2})\\s*[-:]").matcher(message);
+                if(leadingStatus.find())return "PROVIDER_HTTP_"+leadingStatus.group(1);
             }
         }
         return "PROVIDER_REQUEST_FAILED";

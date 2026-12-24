@@ -24,5 +24,11 @@ if($LASTEXITCODE -ne 0){throw 'Could not prepare non-root model ownership'}
 docker stop $setup | Out-Null
 docker rm $setup | Out-Null
 Push-Location $repoRoot
-try {docker compose --progress quiet --profile intelligence up -d embeddings;if($LASTEXITCODE -ne 0){throw 'Could not start isolated embedding service'}}finally{Pop-Location}
-Write-Output 'BGE-M3 model installed; serving on loopback with an internal-only container network.'
+try {docker compose --progress quiet --profile intelligence up -d --build embeddings embedding-gateway;if($LASTEXITCODE -ne 0){throw 'Could not start isolated embedding service'}}finally{Pop-Location}
+$ready=$false
+for($attempt=0;$attempt -lt 30;$attempt++){
+    try {$tags=Invoke-RestMethod 'http://127.0.0.1:11434/api/tags' -TimeoutSec 2;if(@($tags.models|Where-Object name -eq 'bge-m3:567m').Count -eq 1){$ready=$true;break}}catch{}
+    Start-Sleep -Milliseconds 500
+}
+if(!$ready){throw 'Model installed but loopback serving did not become ready'}
+Write-Output 'BGE-M3 verified and reachable through the loopback fixed-route gateway; model container remains internal-only.'

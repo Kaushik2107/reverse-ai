@@ -1,3 +1,4 @@
+param([ValidateSet('LEXICAL','HYBRID')][string]$RetrievalMode='LEXICAL')
 $ErrorActionPreference='Stop'
 $repoRoot=Split-Path $PSScriptRoot -Parent
 Get-Content "$repoRoot/.env","$repoRoot/.tools/fixture.env" | ForEach-Object {
@@ -25,7 +26,8 @@ for($attempt=0;$attempt -lt 30;$attempt++){
     Start-Sleep -Milliseconds 500
 }
 if($scan.status -ne 'COMPLETED'){throw 'Static prerequisite did not complete'}
-$plan=Invoke-LocalApi "scans/$($scan.id)/agent-plan" @{query='value'}
+if($RetrievalMode -eq 'HYBRID'){$indexed=Invoke-LocalApi "scans/$($scan.id)/vectors?limit=20" @{};if($indexed.remaining -ne 0){throw 'Hybrid planning requires the complete tiny fixture index'}}
+$plan=Invoke-LocalApi "scans/$($scan.id)/agent-plan" @{query='value';retrievalMode=$RetrievalMode}
 $execution=Invoke-LocalApi "scans/$($scan.id)/agent-plan/$($plan.id)/execute" @{}
 for($attempt=0;$attempt -lt 40;$attempt++){
     $execution=Invoke-LocalApi "scans/$($scan.id)/agent-plan/$($plan.id)"
@@ -33,6 +35,6 @@ for($attempt=0;$attempt -lt 40;$attempt++){
     Start-Sleep -Milliseconds 500
 }
 if($execution.plan.execution_status -ne 'COMPLETED'){throw 'Agent workflow did not complete'}
-$evidence=[ordered]@{scanId=$scan.id;planId=$plan.id;provider=$plan.provider;schemaValidated=$true;status=$execution.plan.execution_status;taskCount=@($execution.tasks).Count;timestamp=[DateTimeOffset]::UtcNow.ToString('o')}
+$evidence=[ordered]@{scanId=$scan.id;planId=$plan.id;provider=$plan.provider;grounding=$plan.grounding;schemaValidated=$true;status=$execution.plan.execution_status;taskCount=@($execution.tasks).Count;timestamp=[DateTimeOffset]::UtcNow.ToString('o')}
 $evidence|ConvertTo-Json|Set-Content "$repoRoot/.tools/ai-plan-acceptance.json"
 $evidence|ConvertTo-Json -Compress

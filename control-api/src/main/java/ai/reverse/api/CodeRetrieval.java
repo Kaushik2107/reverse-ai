@@ -9,14 +9,23 @@ class CodeRetrieval {
     private final JdbcTemplate db;private final LocalBgeM3 embeddings;
     CodeRetrieval(JdbcTemplate db,LocalBgeM3 embeddings){this.db=db;this.embeddings=embeddings;}
     Map<String,Object> retrieve(UUID tenant,UUID scan,String query,int topK,int maxChars,boolean hybrid) {
+        return retrieve(tenant,scan,query,topK,maxChars,hybrid?"HYBRID":"LEXICAL",true);
+    }
+    Map<String,Object> retrieve(UUID tenant,UUID scan,String query,int topK,int maxChars,String requestedMode,boolean graph) {
+        if(requestedMode==null || !Set.of("LEXICAL","VECTOR","HYBRID").contains(requestedMode))throw new IllegalArgumentException("RETRIEVAL_MODE");
+        boolean hybrid=!requestedMode.equals("LEXICAL"),vectorOnly=requestedMode.equals("VECTOR");
         if(query==null || query.isBlank() || query.length()>2000 || topK<1 || topK>20 || maxChars<100 || maxChars>12000)throw new IllegalArgumentException("RETRIEVAL_BUDGET");
-        var lexical=db.queryForList("select id,path,symbol,start_line,end_line,content,truncated from code_chunks where tenant_id=? and scan_id=? and lexical@@plainto_tsquery('simple',?) order by ts_rank_cd(lexical,plainto_tsquery('simple',?)) desc,id limit 40",tenant,scan,query,query);
-        List<Map<String,Object>> vector=List.of();String mode="LEXICAL",gap="Vector retrieval not requested";
+        List<Map<String,Object>> lexical=vectorOnly?List.of():db.queryForList("select id,path,symbol,start_line,end_line,content,truncated from code_chunks where tenant_id=? and scan_id=? and lexical@@plainto_tsquery('simple',?) order by ts_rank_cd(lexical,plainto_tsquery('simple',?)) desc,id limit 40",tenant,scan,query,query);
+        long chunks=db.queryForObject("select count(*) from code_chunks where tenant_id=? and scan_id=?",Long.class,tenant,scan),indexed=0;
+        List<Map<String,Object>> vector=List.of();String mode="LEXICAL",gap="Vector retrieval not requested",activeDigest="";
         if(hybrid) {
             if(!Boolean.TRUE.equals(db.queryForObject("select to_regclass('chunk_vectors') is not null",Boolean.class)))throw new IllegalStateException("VECTOR_SCHEMA_UNAVAILABLE");
             var embedding=embeddings.embed(query);
+            activeDigest=embedding.modelDigest();
+            indexed=db.queryForObject("select count(*) from chunk_vectors v join code_chunks c on c.tenant_id=v.tenant_id and c.id=v.chunk_id where c.tenant_id=? and c.scan_id=? and v.model_digest=?",Long.class,tenant,scan,embedding.modelDigest());
             vector=db.queryForList("select c.id,c.path,c.symbol,c.start_line,c.end_line,c.content,c.truncated from chunk_vectors v join code_chunks c on c.tenant_id=v.tenant_id and c.id=v.chunk_id where c.tenant_id=? and c.scan_id=? and v.model_digest=? order by v.embedding <=> ?::vector,c.id limit 40",tenant,scan,embedding.modelDigest(),encode(embedding.values()));
-            mode=vector.isEmpty()?"LEXICAL_DEGRADED":"HYBRID_RRF";gap=vector.isEmpty()?"No vectors indexed for the active BGE-M3 digest":"";
+            mode=vector.isEmpty()?(vectorOnly?"VECTOR_EMPTY":"LEXICAL_DEGRADED"):(vectorOnly?"VECTOR":"HYBRID_RRF");gap=vector.isEmpty()?"No vectors indexed for the active BGE-M3 digest":"";
+            if(!vector.isEmpty() && indexed<chunks){mode+="_PARTIAL";gap="Only "+indexed+" of "+chunks+" chunks indexed for the active BGE-M3 digest";}
         }
         var scores=new HashMap<UUID,Double>();var rows=new HashMap<UUID,Map<String,Object>>();
         for(var candidates:List.of(lexical,vector))for(int i=0;i<candidates.size();i++) {
@@ -32,7 +41,7 @@ class CodeRetrieval {
         }
         String commit=db.queryForObject("select g.commit_sha from scans s join scope_grants g on g.id=s.scope_grant_id and g.tenant_id=s.tenant_id where s.tenant_id=? and s.id=?",String.class,tenant,scan);
         List<Map<String,Object>> neighborhood=List.of();
-        if(!result.isEmpty()) {
+        if(graph && !result.isEmpty()) {
             String seeds="{"+String.join(",",result.stream().limit(5).map(row->row.get("id").toString()).toList())+"}";
             neighborhood=db.queryForList("""
                 with recursive walk(id,depth) as (
@@ -49,7 +58,8 @@ class CodeRetrieval {
                 """,tenant,scan,seeds,tenant,scan,tenant,scan);
         }
         var sourceCoverage=db.queryForMap("select count(*) as discovered,count(*) filter(where evidence->>'status'='PARSED') as parsed,count(*) filter(where evidence->>'status' in ('PARSE_FAILED','INVALID_UTF8')) as parse_failed from scan_files where tenant_id=? and scan_id=?",tenant,scan);
-        return Map.of("mode",mode,"results",result,"graphNeighborhood",neighborhood,"graphScope","DECLARATIONS_ONLY_DEPTH_2_MAX_20_NODES","sourceCoverage",sourceCoverage,"gap",gap,"commit",commit.strip(),"scanId",scan,"maxCharacters",maxChars,"returnedCharacters",maxChars-remaining);
+        sourceCoverage.put("totalChunks",chunks);sourceCoverage.put("vectorRequested",hybrid);if(hybrid){sourceCoverage.put("vectorChunksForActiveModel",indexed);sourceCoverage.put("modelDigest",activeDigest);}
+        return Map.of("mode",mode,"results",result,"graphNeighborhood",neighborhood,"graphScope",graph?"DECLARATIONS_ONLY_DEPTH_2_MAX_20_NODES":"NONE_REQUESTED","sourceCoverage",sourceCoverage,"gap",gap,"commit",commit.strip(),"scanId",scan,"maxCharacters",maxChars,"returnedCharacters",maxChars-remaining);
     }
     int indexVectors(UUID tenant,UUID scan,int limit) {
         if(limit<1 || limit>100)throw new IllegalArgumentException("INDEX_BUDGET");

@@ -1,0 +1,36 @@
+{
+  "noApplicationCredentials": true,
+  "checks": [
+    {
+      "method": "POST",
+      "path": "/api/pull",
+      "status": 404
+    },
+    {
+      "method": "POST",
+      "path": "/api/chat",
+      "status": 404
+    },
+    {
+      "method": "GET",
+      "path": "/api/embed",
+      "status": 405
+    },
+    {
+      "method": "POST",
+      "path": "/api/embed",
+      "status": 413
+    }
+  ],
+  "modelDigest": "7907646426070047a77226ac3e684fbbe8410524f7b4a74d02837e43f2146bab",
+  "readonlyNonRoot": true,
+  "limitations": [
+    "Trusted local inference services only",
+    "Configuration and route controls; not an independent sandbox security review"
+  ],
+  "gatewayImageId": "sha256:c200390fd8c9e0917004346c592e12b1162100042538034309b38c52f485492c",
+  "internalModelNetwork": true,
+  "modelImage": "ollama/ollama@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
+  "noHostBinds": true,
+  "timestamp": "2026-12-24T17:58:08.4634494+00:00"
+}
