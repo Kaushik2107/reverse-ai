@@ -12,7 +12,7 @@ def operation(path, method, description, status="200", schema=None, body=None, p
     if schema is not None:
         response["content"] = {"application/json": {"schema": schema}}
     result = {"description": description, "responses": {status: response, "default": error}}
-    params = [{"in": "path", "name": name, "required": True, "schema": uuid} for name in ("project", "id", "plan", "finding") if "{" + name + "}" in path]
+    params = [{"in": "path", "name": name, "required": True, "schema": uuid} for name in ("project", "id", "plan", "finding", "scan", "artifact") if "{" + name + "}" in path]
     params += list(parameters)
     if method == "post":
         params.append({"in": "header", "name": "X-CSRF-TOKEN", "required": True, "schema": {"type": "string"}, "description": "Obtain from /session; preserve its JSESSIONID cookie"})
@@ -41,8 +41,8 @@ operation("/session", "get", "Authenticated identity and CSRF token; no credenti
 operation("/projects", "get", "Bounded tenant-scoped projects; use final UUID as next cursor", schema={"type": "array", "items": ref("Project")}, parameters=[query("limit", {"type": "integer", "minimum": 1, "maximum": 100}), query("cursor", uuid)])
 operation("/projects", "post", "Admin creates a fixture project with local-only default consent", "201", ref("Project"), obj({"name": {"type": "string", "minLength": 1, "maxLength": 120}, "modelDataConsent": {"type": "string", "enum": ["LOCAL_ONLY", "EXTERNAL_ALLOWED"]}}, ("name",)), [key])
 operation("/projects/{project}", "get", "Tenant-scoped project detail; unauthorized resource hidden as 404", schema=ref("Project"))
-operation("/projects/{project}/scope-grants", "post", "Admin authorizes only a synthetic fixture under the operator-approved root; no arbitrary URL or host path", "201", generic, obj({"fixture": {"type": "string", "pattern": "^[A-Za-z0-9_-]{1,100}$"}, "commit": {"type": "string", "pattern": "^[0-9a-f]{40}$"}, "executionProfile": {"type": "string", "enum": ["STATIC_ONLY", "TRUSTED_FIXTURE"]}}, ("fixture", "commit")))
-operation("/projects/{project}/scans", "post", "Persist idempotent static or explicitly approved bundled trusted-fixture scan; Temporal required", "202", ref("Scan"), obj({"scopeGrantId": uuid, "profile": {"type": "string", "enum": ["STATIC_ONLY", "TRUSTED_FIXTURE"]}}, ("scopeGrantId",)), [key])
+operation("/projects/{project}/scope-grants", "post", "Admin authorizes only a synthetic fixture under the operator-approved root; no arbitrary URL or host path", "201", generic, obj({"fixture": {"type": "string", "pattern": "^[A-Za-z0-9_-]{1,100}$"}, "commit": {"type": "string", "pattern": "^[0-9a-f]{40}$"}, "executionProfile": {"type": "string", "enum": ["STATIC_ONLY", "TRUSTED_FIXTURE", "TRUSTED_WEB"]}}, ("fixture", "commit")))
+operation("/projects/{project}/scans", "post", "Persist idempotent static or explicitly approved bundled trusted-fixture scan; Temporal required", "202", ref("Scan"), obj({"scopeGrantId": uuid, "profile": {"type": "string", "enum": ["STATIC_ONLY", "TRUSTED_FIXTURE", "TRUSTED_WEB"]}}, ("scopeGrantId",)), [key])
 operation("/projects/{project}/capabilities", "get", "Truthful conditional/unavailable capability manifest", schema={"type": "array", "items": generic})
 operation("/scans/{id}", "get", "Actual persisted phase and configuration fingerprint", schema=ref("Scan"))
 operation("/scans/{id}/cancel", "post", "Persist cancellation and signal workflow; terminal results immutable", schema=ref("Scan"), parameters=[key])
@@ -53,8 +53,9 @@ operation("/scans/{id}/events", "get", "Finite SSE cursor replay; reconnect usin
 paths["/scans/{id}/events"]["get"]["responses"]["200"]["content"] = {"text/event-stream": {"schema": {"type": "string"}}}
 operation("/scans/{id}/export", "get", "JSON or Markdown snapshot report; export cap disclosed", schema=generic, parameters=[query("format", {"type": "string", "enum": ["json", "markdown"]})])
 paths["/scans/{id}/export"]["get"]["responses"]["200"]["content"]["text/markdown"] = {"schema": {"type": "string"}}
+operation("/scans/{scan}/artifacts/{artifact}", "get", "Authenticated tenant/scan-scoped immutable PNG or JSON artifact; content hash checked, no sniffing", schema={"type":"string","format":"binary"})
 operation("/scans/{id}/runtime-regression", "get", "Scoped immutable structured regression plan; replay requires a new approved isolated fixture scan", schema=generic)
-operation("/scans/{id}/coverage", "get", "Measured static file counts; runtime coverage explicitly NOT_RUN", schema=generic)
+operation("/scans/{id}/coverage", "get", "Separate static file and explicit runtime attempt denominators; line/branch instrumentation remains NOT_RUN", schema=generic)
 operation("/scans/{id}/retrieve", "get", "Tenant/snapshot-scoped bounded lexical or local hybrid retrieval with exact provenance", schema=generic, parameters=[query("query", {"type": "string", "maxLength": 2000}), query("topK", {"type": "integer", "minimum": 1, "maximum": 20}), query("maxCharacters", {"type": "integer", "minimum": 100, "maximum": 12000}), query("hybrid", {"type": "boolean"}), query("mode", {"type": "string", "enum": ["LEXICAL", "VECTOR", "HYBRID"]}), query("graph", {"type": "boolean"})])
 operation("/scans/{id}/vectors", "post", "Admin indexes bounded chunks using local BGE-M3 only", schema=generic, parameters=[query("limit", {"type": "integer", "minimum": 1, "maximum": 100})])
 operation("/scans/{id}/graph", "get", "Declaration-only graph; unresolved call relations are not invented", schema=generic, parameters=[query("limit", {"type": "integer", "minimum": 1, "maximum": 200})])
@@ -70,5 +71,7 @@ schemas = {
     "Project": obj({"id": uuid, "name": {"type": "string"}, "mode": {"type": "string"}, "modelDataConsent": {"type": "string"}, "createdAt": {"type": "string", "format": "date-time"}}, ("id", "name", "mode", "modelDataConsent", "createdAt")),
     "Scan": {"type": "object", "required": ["id", "status"], "properties": {"id": uuid, "status": {"type": "string"}, "manifest_hash": {"type": "string", "nullable": True}, "configuration_fingerprint": {"type": "string", "nullable": True}, "configuration": {"type": "string"}, "created_at": {"type": "string", "format": "date-time"}}}
 }
+paths["/scans/{scan}/artifacts/{artifact}"]["get"]["responses"]["200"]["content"] = {"image/png": {"schema": {"type": "string", "format": "binary"}}, "application/json": {"schema": generic}}
+
 spec = {"openapi": "3.0.3", "info": {"title": "ReVerse AI supported local API", "version": "0.2.0", "description": "Only implemented local fixture/static and gated intelligence routes. No general live/runtime/enterprise support is advertised."}, "servers": [{"url": "http://127.0.0.1:8080/api/v1"}], "security": [{"basicAuth": []}], "paths": paths, "components": {"schemas": schemas, "securitySchemes": {"basicAuth": {"type": "http", "scheme": "basic"}}}}
 (root / "docs/openapi.json").write_text(json.dumps(spec, indent=2) + "\n", encoding="utf-8")

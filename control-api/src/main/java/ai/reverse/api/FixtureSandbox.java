@@ -53,18 +53,18 @@ class FixtureSandbox {
             try{cleanup(server,probe,network,lease);}finally{active.release();}
         }
     }
-    private ArrayList<String> container(String name,String network,String lease,UUID tenant,String image,boolean server) {
+    ArrayList<String> container(String name,String network,String lease,UUID tenant,String image,boolean server) {
         var args=new ArrayList<>(List.of("run","-d","--name",name,"--label","ai.reverse.runtime="+lease,"--label","ai.reverse.tenant="+tenant,
             "--network",network,"--user","10001:10001","--read-only","--cap-drop","ALL","--security-opt","no-new-privileges:true","--memory",server?"384m":"256m","--cpus","1","--pids-limit","128",
             "--stop-timeout","2","--tmpfs","/tmp:rw,nosuid,nodev,size=32m,uid=10001,gid=10001"));
         if(server)args.addAll(List.of("--network-alias","fixture"));args.add(image);return args;
     }
-    private void cleanup(String server,String probe,String network,String lease) throws Exception {
+    void cleanup(String server,String probe,String network,String lease) throws Exception {
         for(String name:List.of(probe,server))removeOwned("container",name,lease);
         removeOwned("network",network,lease);
     }
     void cleanupScan(UUID scan) throws Exception {
-        for(String attempt:List.of("REPRODUCE_1","REPRODUCE_2","CLEAN_CONTROL")){
+        for(String attempt:List.of("REPRODUCE_1","REPRODUCE_2","CLEAN_CONTROL","WEB_1","WEB_2","WEB_CONTROL","SCHEMA_1","SCHEMA_2","SCHEMA_CONTROL","DEPENDENCIES")){
             String lease=scan+"-"+attempt.toLowerCase(Locale.ROOT),prefix="reverse-fixture-"+lease;
             cleanup(prefix+"-app",prefix+"-probe",prefix+"-net",lease);
         }
@@ -81,14 +81,23 @@ class FixtureSandbox {
     }
     private static class CommandFailed extends IOException {final String output;CommandFailed(String output){super("DOCKER_OPERATION_FAILED");this.output=output;}}
     static class ProbeFailure extends IOException {final Map<String,Object> evidence;ProbeFailure(Map<String,Object> evidence){super("FIXTURE_PROBE_FAILED");this.evidence=evidence;}}
-    private String command(List<String> arguments,long deadline,BooleanSupplier cancelled) throws Exception {
+    boolean acquire(){return active.tryAcquire();}
+    void release(){active.release();}
+    void validateImage(String imageId,String fixture,String commit,long deadline,BooleanSupplier cancelled) throws Exception {
+        var image=json.readTree(command(List.of("image","inspect",imageId),deadline,cancelled)).get(0);
+        if(!imageId.equals(image.path("Id").asText()) || !fixture.equals(image.path("Config").path("Labels").path("ai.reverse.fixture").asText())
+            || commit!=null && !commit.equals(image.path("Config").path("Labels").path("ai.reverse.source-commit").asText()))throw new IllegalStateException("FIXTURE_IMAGE_NOT_APPROVED");
+    }
+    String command(List<String> arguments,long deadline,BooleanSupplier cancelled) throws Exception {return command(arguments,deadline,cancelled,65536);}
+    String command(List<String> arguments,long deadline,BooleanSupplier cancelled,int budget) throws Exception {
+        if(budget<1 || budget>1048576)throw new IllegalArgumentException("TOOL_OUTPUT_BUDGET");
         if(cancelled.getAsBoolean())throw new CancellationException();
         if(System.nanoTime()>deadline)throw new TimeoutException("FIXTURE_DEADLINE");
         var command=new ArrayList<String>();command.add("docker");command.addAll(arguments);
         Process process=new ProcessBuilder(command).redirectErrorStream(true).start();
         var readers=Executors.newVirtualThreadPerTaskExecutor();
         try {
-            Future<byte[]> output=readers.submit(()->{byte[] bytes=process.getInputStream().readNBytes(65537);if(bytes.length>65536){process.destroyForcibly();throw new IOException("TOOL_OUTPUT_BUDGET");}return bytes;});
+            Future<byte[]> output=readers.submit(()->{byte[] bytes=process.getInputStream().readNBytes(budget+1);if(bytes.length>budget){process.destroyForcibly();throw new IOException("TOOL_OUTPUT_BUDGET");}return bytes;});
             while(!process.waitFor(100,TimeUnit.MILLISECONDS)) {
                 if(cancelled.getAsBoolean())throw new CancellationException();
                 if(System.nanoTime()>deadline)throw new TimeoutException("FIXTURE_DEADLINE");
@@ -99,7 +108,10 @@ class FixtureSandbox {
         }finally {if(process.isAlive())process.destroyForcibly();readers.shutdownNow();readers.close();}
     }
     static String hash(String value) {
-        try{return HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256").digest(value.getBytes(StandardCharsets.UTF_8)));}
+        return hash(value.getBytes(StandardCharsets.UTF_8));
+    }
+    static String hash(byte[] value) {
+        try{return HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256").digest(value));}
         catch(java.security.NoSuchAlgorithmException unavailable){throw new IllegalStateException(unavailable);}
     }
 }

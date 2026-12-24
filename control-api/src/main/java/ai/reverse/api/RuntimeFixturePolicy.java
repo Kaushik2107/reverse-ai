@@ -8,10 +8,16 @@ import org.springframework.stereotype.Component;
 /** Operator-managed fixture manifest, never supplied by a scan request or model. */
 @Component
 class RuntimeFixturePolicy {
-    record Manifest(String fixture,String sourceCommit,String imageId,String capability,String policy,String toolVersion) {}
+    record Manifest(String fixture,String sourceCommit,String imageId,String capability,String policy,String toolVersion,String browserImageId,String advisoryImageId) {}
     private final boolean enabled;private final Path path;private final ObjectMapper json;
     RuntimeFixturePolicy(@Value("${app.runtime-fixture.enabled:false}") boolean enabled,@Value("${app.runtime-fixture.manifest:.tools/runtime-images.json}") String path,ObjectMapper json){this.enabled=enabled;this.path=Path.of(path);this.json=json;}
     boolean available(){return enabled && Files.isRegularFile(path);}
+    boolean webAvailable(){try{if(!available() || Files.size(path)>8192)return false;authorizeWeb("runtime_booking",json.readTree(Files.readString(path)).path("sourceCommit").asText());return true;}catch(Exception unavailable){return false;}}
+    Manifest authorizeWeb(String fixture,String commit){
+        var manifest=authorize(fixture,commit);
+        if(manifest.browserImageId()==null || !manifest.browserImageId().matches("sha256:[0-9a-f]{64}") || manifest.advisoryImageId()==null || !manifest.advisoryImageId().matches("sha256:[0-9a-f]{64}"))throw new IllegalStateException("TRUSTED_WEB_UNAVAILABLE");
+        return manifest;
+    }
     Manifest authorize(String fixture,String commit) {
         if(!available())throw new IllegalStateException("TRUSTED_RUNTIME_UNAVAILABLE");
         try {

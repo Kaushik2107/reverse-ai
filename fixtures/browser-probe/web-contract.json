@@ -1,0 +1,1 @@
+{"id":"booking.web.v1","version":"1","oracleQuality":"DOCUMENTED_CONTRACT","landingPath":"/web","navigation":{"role":"link","name":"View booking","expectedPath":"/booking","expectedStatus":200},"accessibility":{"tags":["wcag2a","wcag2aa"],"expectedViolations":[]}}

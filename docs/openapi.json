@@ -333,7 +333,8 @@
                     "type": "string",
                     "enum": [
                       "STATIC_ONLY",
-                      "TRUSTED_FIXTURE"
+                      "TRUSTED_FIXTURE",
+                      "TRUSTED_WEB"
                     ]
                   }
                 },
@@ -417,7 +418,8 @@
                     "type": "string",
                     "enum": [
                       "STATIC_ONLY",
-                      "TRUSTED_FIXTURE"
+                      "TRUSTED_FIXTURE",
+                      "TRUSTED_WEB"
                     ]
                   }
                 },
@@ -819,6 +821,59 @@
         ]
       }
     },
+    "/scans/{scan}/artifacts/{artifact}": {
+      "get": {
+        "description": "Authenticated tenant/scan-scoped immutable PNG or JSON artifact; content hash checked, no sniffing",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "image/png": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Safe error envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "scan",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "in": "path",
+            "name": "artifact",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
     "/scans/{id}/runtime-regression": {
       "get": {
         "description": "Scoped immutable structured regression plan; replay requires a new approved isolated fixture scan",
@@ -859,7 +914,7 @@
     },
     "/scans/{id}/coverage": {
       "get": {
-        "description": "Measured static file counts; runtime coverage explicitly NOT_RUN",
+        "description": "Separate static file and explicit runtime attempt denominators; line/branch instrumentation remains NOT_RUN",
         "responses": {
           "200": {
             "description": "Successful response",

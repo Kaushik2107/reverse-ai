@@ -1,0 +1,1 @@
+{"name":"reverse-owned-browser-probe","private":true,"version":"1.0.0","type":"module","scripts":{"test":"node --test scope.test.mjs"},"dependencies":{"playwright":"1.66.1","@axe-core/playwright":"4.14.1"}}

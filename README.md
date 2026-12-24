@@ -1,6 +1,6 @@
 # ReVerse AI | Codex engineering blueprint
 
-Implementation has started. See [development setup](docs/DEVELOPMENT.md) and [verified progress and remaining gates](docs/IMPLEMENTATION_STATUS.md). Java 23 is selected by the owner. Initial static, local hybrid retrieval and bundled trusted-runtime slices are verified. Remaining milestones are tracked in the ledger; this is not a final enterprise platform.
+Implementation has started. See [development setup](docs/DEVELOPMENT.md) and [verified progress and remaining gates](docs/IMPLEMENTATION_STATUS.md). Java 23 is selected by the owner. Initial static, local hybrid retrieval, bundled trusted-runtime and owned web-QA slices are verified. Remaining milestones are tracked in the ledger; this is not a final enterprise platform.
 
 **Autonomous software reverse engineering, testing and verified defect investigation**  
 Owner: Kaushik Parmar · Blueprint v1.0 · 24 December 2026

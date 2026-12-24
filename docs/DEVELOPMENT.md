@@ -61,3 +61,13 @@ Run `./scripts/test-runtime-fixture.ps1` for real two-reproduction/clean-control
 For real browser acceptance export private operator values plus RUNTIME_FIXTURE_COMMIT from the built manifest and run `npx playwright test --config playwright.runtime.config.ts` in frontend. This separate config runs only the explicit runtime acceptance; ordinary static UI tests remain independent. Neither test invokes a target application on the host.
 
 Cleanup can remain pending if Docker is unavailable; Temporal retries it. Do not claim a run successful while it is CLEANING. Do not prune unrelated volumes, run arbitrary commands or mount host files to bypass a blocked runtime.
+
+## Extended owned web QA (M4)
+
+Build `docker build --tag reverse-ai/browser-probe:local fixtures/browser-probe`, then `./scripts/build-runtime-fixture.ps1 -Web`. The operator manifest freezes all app/tool IDs and database-bearing advisory image. This takes real browser/database downloads; no fake offline result exists. All target builds and browser/script execution occur inside Docker. Trivy scans the generated SBOM offline and never mounts the Docker socket.
+
+Start the backend with -RuntimeFixtures. Select runtime_booking and the manifest commit; explicitly choose extended owned-fixture QA in the UI. The TRUSTED_WEB grant authorizes only the bundled pinned browser/schema/advisory/passive steps. General live URLs are rejected, and a narrower grant cannot escalate. Artifacts require authenticated tenant/scan access; View browser evidence displays the actual captured fixture state.
+
+`./scripts/test-web-fixture.ps1` runs real two-reproduction/clean-control scans twice with regression replay, artifact checks, advisory-status checks and running cancellation/cleanup. `./scripts/test-web-scope-expiry.ps1` modifies only the explicitly guarded disposable reverse_ai_e2e synthetic grant while its fixture runs, verifies cleanup/PARTIAL/no confirmed finding and HTTP 403 for a new start. It refuses any other database. Do not point these acceptance scripts at customer data.
+
+Browser: export private operator values and RUNTIME_FIXTURE_COMMIT from the manifest; run `npx playwright test --config playwright.runtime.config.ts web-scan.spec.ts`. Ordinary static UI tests use the default config. `benchmarks/eval/summarize_web.py` derives a compact public synthetic report from actual ignored .tools/web-acceptance.json, without copying full advisory descriptions. No production accuracy, complete accessibility, exploitability or hardened-isolation claim follows from these fixture gates.

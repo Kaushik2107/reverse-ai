@@ -1,0 +1,10 @@
+{
+  "scanId": "ad2c4a3a-582e-482d-b880-d48913106ac2",
+  "newStartDenied": 403,
+  "status": "PARTIAL",
+  "scope": "Synthetic disposable E2E grant only",
+  "errorCode": "WEB_SCOPE_OR_CANCELLED",
+  "verifiedFindings": 0,
+  "timestamp": "2026-12-24T19:17:46.7449352+00:00",
+  "resourcesCleaned": true
+}

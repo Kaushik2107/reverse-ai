@@ -7,6 +7,10 @@
     <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-web</artifactId></dependency>
     <dependency><groupId>io.rest-assured</groupId><artifactId>rest-assured</artifactId></dependency>
     <dependency><groupId>io.rest-assured</groupId><artifactId>json-path</artifactId></dependency>
+    <dependency><groupId>io.rest-assured</groupId><artifactId>json-schema-validator</artifactId><version>${rest-assured.version}</version></dependency>
   </dependencies>
-  <build><plugins><plugin><groupId>org.springframework.boot</groupId><artifactId>spring-boot-maven-plugin</artifactId><configuration><mainClass>ai.reverse.fixture.FixtureApplication</mainClass></configuration></plugin></plugins></build>
+  <build><plugins>
+    <plugin><groupId>org.springframework.boot</groupId><artifactId>spring-boot-maven-plugin</artifactId><configuration><mainClass>ai.reverse.fixture.FixtureApplication</mainClass></configuration></plugin>
+    <plugin><groupId>org.cyclonedx</groupId><artifactId>cyclonedx-maven-plugin</artifactId><version>2.9.3</version><configuration><schemaVersion>1.6</schemaVersion><outputFormat>json</outputFormat><projectType>application</projectType></configuration><executions><execution><phase>package</phase><goals><goal>makeAggregateBom</goal></goals></execution></executions></plugin>
+  </plugins></build>
 </project>

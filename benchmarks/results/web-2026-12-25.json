@@ -1,0 +1,1331 @@
+{
+  "timestamp": "2026-12-24T19:14:54.7853016+00:00",
+  "manifest": {
+    "toolVersion": "rest-assured/7.0.1",
+    "browserImageId": "sha256:6c6222d387ba33798795696d888fb57885b497da003e9df20b7185a26f8aeb2a",
+    "advisoryImageId": "sha256:826139983de0870f1cc07cd0249c989399cf380161c9ac8fcb534ab1f3c6fa5d",
+    "fixture": "runtime_booking",
+    "imageId": "sha256:286d3cc750824b7a8477733ca97f2d96e5b5642c1c34c8d53cd16ced3888f8e9",
+    "capability": "booking.quantity.v1",
+    "sourceCommit": "0c902b9e7db2b32cefd0266a56854136e780202c",
+    "policy": "TRUSTED_FIXTURE_V1"
+  },
+  "runs": [
+    {
+      "scanId": "f86a37a7-c9f1-4399-9be5-ff7de3ba27b7",
+      "status": "COMPLETED",
+      "configurationFingerprint": "217f4826b85b699a67e43be0dd4ef4bc85a96d04819d2b8602be736d8d3b168d",
+      "manifestHash": "d20abd7f22c5b7a67097c1dfb3c36f3e43002d0ba2f7768d8d04eb4bc8d367f5",
+      "findings": [
+        {
+          "rule": "DEPENDENCY_CVE-2026-89425:com.fasterxml.jackson.core:jackson-core:2.21.4",
+          "status": "SUSPECTED",
+          "verificationMethod": "ADVISORY",
+          "scope": "OWNED_FIXTURE_ONLY"
+        },
+        {
+          "rule": "DEPENDENCY_CVE-2026-59313:org.springframework:spring-webmvc:6.2.19",
+          "status": "SUSPECTED",
+          "verificationMethod": "ADVISORY",
+          "scope": "OWNED_FIXTURE_ONLY"
+        },
+        {
+          "rule": "DEPENDENCY_CVE-2026-47884:org.springframework:spring-webmvc:6.2.19",
+          "status": "SUSPECTED",
+          "verificationMethod": "ADVISORY",
+          "scope": "OWNED_FIXTURE_ONLY"
+        },
+        {
+          "rule": "DEPENDENCY_CVE-2026-68497:com.fasterxml.jackson.core:jackson-databind:2.21.4",
+          "status": "SUSPECTED",
+          "verificationMethod": "ADVISORY",
+          "scope": "OWNED_FIXTURE_ONLY"
+        },
+        {
+          "rule": "DEPENDENCY_CVE-2026-53404:org.apache.tomcat.embed:tomcat-embed-core:10.1.55",
+          "status": "SUSPECTED",
+          "verificationMethod": "ADVISORY",
+          "scope": "OWNED_FIXTURE_ONLY"
+        },
+        {
+          "rule": "DEPENDENCY_CVE-2026-59889:com.fasterxml.jackson.core:jackson-databind:2.21.4",
+          "status": "SUSPECTED",
+          "verificationMethod": "ADVISORY",
+          "scope": "OWNED_FIXTURE_ONLY"
+        },
+        {
+          "rule": "DEPENDENCY_CVE-2026-59282:org.springframework:spring-beans:6.2.19",
+          "status": "SUSPECTED",
+          "verificationMethod": "ADVISORY",
+          "scope": "OWNED_FIXTURE_ONLY"
+        },
+        {
+          "rule": "DEPENDENCY_CVE-2026-83557:com.fasterxml.jackson.core:jackson-databind:2.21.4",
+          "status": "SUSPECTED",
+          "verificationMethod": "ADVISORY",
+          "scope": "OWNED_FIXTURE_ONLY"
+        },
+        {
+          "rule": "DEPENDENCY_CVE-2026-68525:org.apache.tomcat.embed:tomcat-embed-core:10.1.55",
+          "status": "SUSPECTED",
+          "verificationMethod": "ADVISORY",
+          "scope": "OWNED_FIXTURE_ONLY"
+        },
+        {
+          "rule": "API_RESPONSE_SCHEMA",
+          "status": "VERIFIED",
+          "verificationMethod": "RUNTIME",
+          "scope": "OWNED_FIXTURE_ONLY"
+        },
+        {
+          "rule": "DEPENDENCY_CVE-2026-55956:org.apache.tomcat.embed:tomcat-embed-core:10.1.55",
+          "status": "SUSPECTED",
+          "verificationMethod": "ADVISORY",
+          "scope": "OWNED_FIXTURE_ONLY"
+        },
+        {
+          "rule": "DEPENDENCY_CVE-2026-54515:com.fasterxml.jackson.core:jackson-databind:2.21.4",
+          "status": "SUSPECTED",
+          "verificationMethod": "ADVISORY",
+          "scope": "OWNED_FIXTURE_ONLY"
+        },
+        {
+          "rule": "AXE_label",
+          "status": "VERIFIED",
+          "verificationMethod": "AXE",
+          "scope": "OWNED_FIXTURE_ONLY"
+        },
+        {
+          "rule": "DEPENDENCY_CVE-2026-47889:org.springframework:spring-web:6.2.19",
+          "status": "SUSPECTED",
+          "verificationMethod": "ADVISORY",
+          "scope": "OWNED_FIXTURE_ONLY"
+        },
+        {
+          "rule": "DEPENDENCY_CVE-2026-47890:org.springframework:spring-webmvc:6.2.19",
+          "status": "SUSPECTED",
+          "verificationMethod": "ADVISORY",
+          "scope": "OWNED_FIXTURE_ONLY"
+        },
+        {
+          "rule": "DEPENDENCY_CVE-2025-48924:org.apache.commons:commons-lang3:3.17.0",
+          "status": "SUSPECTED",
+          "verificationMethod": "ADVISORY",
+          "scope": "OWNED_FIXTURE_ONLY"
+        },
+        {
+          "rule": "DEPENDENCY_CVE-2026-65182:org.apache.tomcat.embed:tomcat-embed-core:10.1.55",
+          "status": "SUSPECTED",
+          "verificationMethod": "ADVISORY",
+          "scope": "OWNED_FIXTURE_ONLY"
+        },
+        {
+          "rule": "DEPENDENCY_CVE-2026-65637:org.apache.tomcat.embed:tomcat-embed-core:10.1.55",
+          "status": "SUSPECTED",
+          "verificationMethod": "ADVISORY",
+          "scope": "OWNED_FIXTURE_ONLY"
+        },
+        {
+          "rule": "DEPENDENCY_CVE-2026-89407:com.fasterxml.jackson.core:jackson-core:2.21.4",
+          "status": "SUSPECTED",
+          "verificationMethod": "ADVISORY",
+          "scope": "OWNED_FIXTURE_ONLY"
+        },
+        {
+          "rule": "DEPENDENCY_CVE-2026-91777:com.fasterxml.jackson.core:jackson-databind:2.21.4",
+          "status": "SUSPECTED",
+          "verificationMethod": "ADVISORY",
+          "scope": "OWNED_FIXTURE_ONLY"
+        },
+        {
+          "rule": "DEPENDENCY_GHSA-mhm7-754m-9p8w:com.fasterxml.jackson.core:jackson-databind:2.21.4",
+          "status": "SUSPECTED",
+          "verificationMethod": "ADVISORY",
+          "scope": "OWNED_FIXTURE_ONLY"
+        },
+        {
+          "rule": "DEPENDENCY_CVE-2026-59414:org.springframework.boot:spring-boot-autoconfigure:3.5.16",
+          "status": "SUSPECTED",
+          "verificationMethod": "ADVISORY",
+          "scope": "OWNED_FIXTURE_ONLY"
+        },
+        {
+          "rule": "AXE_button-name",
+          "status": "VERIFIED",
+          "verificationMethod": "AXE",
+          "scope": "OWNED_FIXTURE_ONLY"
+        },
+        {
+          "rule": "DEPENDENCY_CVE-2026-19032:com.fasterxml.jackson.core:jackson-databind:2.21.4",
+          "status": "SUSPECTED",
+          "verificationMethod": "ADVISORY",
+          "scope": "OWNED_FIXTURE_ONLY"
+        },
+        {
+          "rule": "DEPENDENCY_CVE-2026-91776:com.fasterxml.jackson.core:jackson-databind:2.21.4",
+          "status": "SUSPECTED",
+          "verificationMethod": "ADVISORY",
+          "scope": "OWNED_FIXTURE_ONLY"
+        },
+        {
+          "rule": "DEPENDENCY_CVE-2026-59281:org.springframework:spring-web:6.2.19",
+          "status": "SUSPECTED",
+          "verificationMethod": "ADVISORY",
+          "scope": "OWNED_FIXTURE_ONLY"
+        },
+        {
+          "rule": "DEPENDENCY_CVE-2026-118028:org.apache.tomcat.embed:tomcat-embed-core:10.1.55",
+          "status": "SUSPECTED",
+          "verificationMethod": "ADVISORY",
+          "scope": "OWNED_FIXTURE_ONLY"
+        },
+        {
+          "rule": "DEPENDENCY_CVE-2026-65905:org.apache.tomcat.embed:tomcat-embed-core:10.1.55",
+          "status": "SUSPECTED",
+          "verificationMethod": "ADVISORY",
+          "scope": "OWNED_FIXTURE_ONLY"
+        },
+        {
+          "rule": "UI_NAVIGATION_CONTRACT",
+          "status": "VERIFIED",
+          "verificationMethod": "RUNTIME",
+          "scope": "OWNED_FIXTURE_ONLY"
+        },
+        {
+          "rule": "DEPENDENCY_CVE-2026-55276:org.apache.tomcat.embed:tomcat-embed-core:10.1.55",
+          "status": "SUSPECTED",
+          "verificationMethod": "ADVISORY",
+          "scope": "OWNED_FIXTURE_ONLY"
+        },
+        {
+          "rule": "DEPENDENCY_CVE-2026-49844:org.apache.logging.log4j:log4j-api:2.24.3",
+          "status": "SUSPECTED",
+          "verificationMethod": "ADVISORY",
+          "scope": "OWNED_FIXTURE_ONLY"
+        },
+        {
+          "rule": "AXE_html-has-lang",
+          "status": "VERIFIED",
+          "verificationMethod": "AXE",
+          "scope": "OWNED_FIXTURE_ONLY"
+        },
+        {
+          "rule": "DEPENDENCY_CVE-2026-77310:com.fasterxml.jackson.core:jackson-databind:2.21.4",
+          "status": "SUSPECTED",
+          "verificationMethod": "ADVISORY",
+          "scope": "OWNED_FIXTURE_ONLY"
+        }
+      ],
+      "attempts": [
+        {
+          "attempt": "DEPENDENCIES",
+          "milliseconds": 1531,
+          "toolOutputHash": "b1247e144474499572e4efaf5aa3850f710eec350a85baab94c90a5ad4fbf5e0",
+          "adapter": "Version: 0.77.0",
+          "componentCount": 48,
+          "database": {
+            "Version": 2,
+            "UpdatedAt": "2026-12-24T13:16:52.923147631Z",
+            "NextUpdate": "2026-12-25T13:16:52.92314737Z",
+            "DownloadedAt": "2026-12-24T18:59:12.824249477Z"
+          },
+          "totalAdvisoryMatches": 28,
+          "advisories": [
+            {
+              "id": "CVE-2026-89407",
+              "package": "com.fasterxml.jackson.core:jackson-core",
+              "version": "2.21.4",
+              "severity": "HIGH",
+              "primaryUrl": "https://avd.aquasec.com/nvd/cve-2026-89407"
+            },
+            {
+              "id": "CVE-2026-89425",
+              "package": "com.fasterxml.jackson.core:jackson-core",
+              "version": "2.21.4",
+              "severity": "HIGH",
+              "primaryUrl": "https://avd.aquasec.com/nvd/cve-2026-89425"
+            },
+            {
+              "id": "CVE-2026-68497",
+              "package": "com.fasterxml.jackson.core:jackson-databind",
+              "version": "2.21.4",
+              "severity": "HIGH",
+              "primaryUrl": "https://avd.aquasec.com/nvd/cve-2026-68497"
+            },
+            {
+              "id": "CVE-2026-91776",
+              "package": "com.fasterxml.jackson.core:jackson-databind",
+              "version": "2.21.4",
+              "severity": "HIGH",
+              "primaryUrl": "https://avd.aquasec.com/nvd/cve-2026-91776"
+            },
+            {
+              "id": "CVE-2026-91777",
+              "package": "com.fasterxml.jackson.core:jackson-databind",
+              "version": "2.21.4",
+              "severity": "HIGH",
+              "primaryUrl": "https://avd.aquasec.com/nvd/cve-2026-91777"
+            },
+            {
+              "id": "CVE-2026-19032",
+              "package": "com.fasterxml.jackson.core:jackson-databind",
+              "version": "2.21.4",
+              "severity": "MEDIUM",
+              "primaryUrl": "https://avd.aquasec.com/nvd/cve-2026-19032"
+            },
+            {
+              "id": "CVE-2026-54515",
+              "package": "com.fasterxml.jackson.core:jackson-databind",
+              "version": "2.21.4",
+              "severity": "MEDIUM",
+              "primaryUrl": "https://avd.aquasec.com/nvd/cve-2026-54515"
+            },
+            {
+              "id": "CVE-2026-59889",
+              "package": "com.fasterxml.jackson.core:jackson-databind",
+              "version": "2.21.4",
+              "severity": "MEDIUM",
+              "primaryUrl": "https://avd.aquasec.com/nvd/cve-2026-59889"
+            },
+            {
+              "id": "CVE-2026-77310",
+              "package": "com.fasterxml.jackson.core:jackson-databind",
+              "version": "2.21.4",
+              "severity": "MEDIUM",
+              "primaryUrl": "https://avd.aquasec.com/nvd/cve-2026-77310"
+            },
+            {
+              "id": "CVE-2026-83557",
+              "package": "com.fasterxml.jackson.core:jackson-databind",
+              "version": "2.21.4",
+              "severity": "MEDIUM",
+              "primaryUrl": "https://avd.aquasec.com/nvd/cve-2026-83557"
+            },
+            {
+              "id": "GHSA-mhm7-754m-9p8w",
+              "package": "com.fasterxml.jackson.core:jackson-databind",
+              "version": "2.21.4",
+              "severity": "MEDIUM",
+              "primaryUrl": "https://github.com/advisories/GHSA-mhm7-754m-9p8w"
+            },
+            {
+              "id": "CVE-2025-48924",
+              "package": "org.apache.commons:commons-lang3",
+              "version": "3.17.0",
+              "severity": "MEDIUM",
+              "primaryUrl": "https://avd.aquasec.com/nvd/cve-2025-48924"
+            },
+            {
+              "id": "CVE-2026-49844",
+              "package": "org.apache.logging.log4j:log4j-api",
+              "version": "2.24.3",
+              "severity": "MEDIUM",
+              "primaryUrl": "https://avd.aquasec.com/nvd/cve-2026-49844"
+            },
+            {
+              "id": "CVE-2026-118028",
+              "package": "org.apache.tomcat.embed:tomcat-embed-core",
+              "version": "10.1.55",
+              "severity": "CRITICAL",
+              "primaryUrl": "https://avd.aquasec.com/nvd/cve-2026-118028"
+            },
+            {
+              "id": "CVE-2026-55276",
+              "package": "org.apache.tomcat.embed:tomcat-embed-core",
+              "version": "10.1.55",
+              "severity": "CRITICAL",
+              "primaryUrl": "https://avd.aquasec.com/nvd/cve-2026-55276"
+            },
+            {
+              "id": "CVE-2026-65182",
+              "package": "org.apache.tomcat.embed:tomcat-embed-core",
+              "version": "10.1.55",
+              "severity": "CRITICAL",
+              "primaryUrl": "https://avd.aquasec.com/nvd/cve-2026-65182"
+            },
+            {
+              "id": "CVE-2026-65637",
+              "package": "org.apache.tomcat.embed:tomcat-embed-core",
+              "version": "10.1.55",
+              "severity": "CRITICAL",
+              "primaryUrl": "https://avd.aquasec.com/nvd/cve-2026-65637"
+            },
+            {
+              "id": "CVE-2026-65905",
+              "package": "org.apache.tomcat.embed:tomcat-embed-core",
+              "version": "10.1.55",
+              "severity": "CRITICAL",
+              "primaryUrl": "https://avd.aquasec.com/nvd/cve-2026-65905"
+            },
+            {
+              "id": "CVE-2026-68525",
+              "package": "org.apache.tomcat.embed:tomcat-embed-core",
+              "version": "10.1.55",
+              "severity": "CRITICAL",
+              "primaryUrl": "https://avd.aquasec.com/nvd/cve-2026-68525"
+            },
+            {
+              "id": "CVE-2026-53404",
+              "package": "org.apache.tomcat.embed:tomcat-embed-core",
+              "version": "10.1.55",
+              "severity": "HIGH",
+              "primaryUrl": "https://avd.aquasec.com/nvd/cve-2026-53404"
+            },
+            {
+              "id": "CVE-2026-55956",
+              "package": "org.apache.tomcat.embed:tomcat-embed-core",
+              "version": "10.1.55",
+              "severity": "MEDIUM",
+              "primaryUrl": "https://avd.aquasec.com/nvd/cve-2026-55956"
+            },
+            {
+              "id": "CVE-2026-59414",
+              "package": "org.springframework.boot:spring-boot-autoconfigure",
+              "version": "3.5.16",
+              "severity": "CRITICAL",
+              "primaryUrl": "https://avd.aquasec.com/nvd/cve-2026-59414"
+            },
+            {
+              "id": "CVE-2026-59282",
+              "package": "org.springframework:spring-beans",
+              "version": "6.2.19",
+              "severity": "HIGH",
+              "primaryUrl": "https://avd.aquasec.com/nvd/cve-2026-59282"
+            },
+            {
+              "id": "CVE-2026-47889",
+              "package": "org.springframework:spring-web",
+              "version": "6.2.19",
+              "severity": "HIGH",
+              "primaryUrl": "https://avd.aquasec.com/nvd/cve-2026-47889"
+            },
+            {
+              "id": "CVE-2026-59281",
+              "package": "org.springframework:spring-web",
+              "version": "6.2.19",
+              "severity": "MEDIUM",
+              "primaryUrl": "https://avd.aquasec.com/nvd/cve-2026-59281"
+            },
+            {
+              "id": "CVE-2026-47884",
+              "package": "org.springframework:spring-webmvc",
+              "version": "6.2.19",
+              "severity": "CRITICAL",
+              "primaryUrl": "https://avd.aquasec.com/nvd/cve-2026-47884"
+            },
+            {
+              "id": "CVE-2026-47890",
+              "package": "org.springframework:spring-webmvc",
+              "version": "6.2.19",
+              "severity": "CRITICAL",
+              "primaryUrl": "https://avd.aquasec.com/nvd/cve-2026-47890"
+            },
+            {
+              "id": "CVE-2026-59313",
+              "package": "org.springframework:spring-webmvc",
+              "version": "6.2.19",
+              "severity": "CRITICAL",
+              "primaryUrl": "https://avd.aquasec.com/nvd/cve-2026-59313"
+            }
+          ]
+        },
+        {
+          "attempt": "SCHEMA_1",
+          "milliseconds": 10307,
+          "toolOutputHash": "531c845218bd3caf7785b7e57c6826e936c406c5fb0566b01311eac6b4e1892c",
+          "adapter": "rest-assured-json-schema/7.0.1",
+          "verdict": "VIOLATION",
+          "schemaHash": "3ecb2100bcbed8373da366aa5f686c368d3253ead4acaf0a47505730b2468750",
+          "actualBody": {
+            "available": "ten"
+          }
+        },
+        {
+          "attempt": "SCHEMA_2",
+          "milliseconds": 8829,
+          "toolOutputHash": "e314f6ac633a5fb9b7067d8e32dbd7df37f964e491c269204c9acd72d406b67e",
+          "adapter": "rest-assured-json-schema/7.0.1",
+          "verdict": "VIOLATION",
+          "schemaHash": "3ecb2100bcbed8373da366aa5f686c368d3253ead4acaf0a47505730b2468750",
+          "actualBody": {
+            "available": "ten"
+          }
+        },
+        {
+          "attempt": "SCHEMA_CONTROL",
+          "milliseconds": 10121,
+          "toolOutputHash": "0e1f15182e7a9a7c9a7048af48d454f195f7022143881bd0cb14b6f3a68486be",
+          "adapter": "rest-assured-json-schema/7.0.1",
+          "verdict": "PASSED",
+          "schemaHash": "3ecb2100bcbed8373da366aa5f686c368d3253ead4acaf0a47505730b2468750",
+          "actualBody": {
+            "available": 10
+          }
+        },
+        {
+          "attempt": "WEB_1",
+          "milliseconds": 10261,
+          "toolOutputHash": "7c4b562fef920dfbbec3a18a0718d618ed4d3a60732ce0e03ff3e4d57de6a862",
+          "adapter": "playwright/1.66.1",
+          "navigation": {
+            "verdict": "VIOLATION",
+            "actualPath": "/bookng",
+            "actualStatus": 404,
+            "expectedPath": "/booking",
+            "expectedStatus": 200
+          },
+          "accessibility": {
+            "totalViolations": 3,
+            "ruleIds": [
+              "button-name",
+              "html-has-lang",
+              "label"
+            ]
+          },
+          "passive": {
+            "unauthorized": {
+              "reason": "URL_OUT_OF_SCOPE",
+              "status": "DENIED"
+            },
+            "redirect": {
+              "reason": "REDIRECT_NOT_PERMITTED",
+              "status": "DENIED",
+              "observedStatus": 302
+            }
+          },
+          "browserScopeProbeBlocked": true,
+          "screenshot": {
+            "mime": "image/png",
+            "bytes": 6219,
+            "sha256": "2374d41d19c27e24788efc973e4c00df45b8b58f0301a19b0ff95f372cfc4fda",
+            "artifactId": "a211dcbc-838c-39a7-888f-bd1948357ebd"
+          },
+          "axeVersion": "4.14.1",
+          "chromiumVersion": "161.0.8219.4"
+        },
+        {
+          "attempt": "WEB_2",
+          "milliseconds": 10375,
+          "toolOutputHash": "7c4b562fef920dfbbec3a18a0718d618ed4d3a60732ce0e03ff3e4d57de6a862",
+          "adapter": "playwright/1.66.1",
+          "navigation": {
+            "verdict": "VIOLATION",
+            "actualPath": "/bookng",
+            "actualStatus": 404,
+            "expectedPath": "/booking",
+            "expectedStatus": 200
+          },
+          "accessibility": {
+            "totalViolations": 3,
+            "ruleIds": [
+              "button-name",
+              "html-has-lang",
+              "label"
+            ]
+          },
+          "passive": {
+            "unauthorized": {
+              "reason": "URL_OUT_OF_SCOPE",
+              "status": "DENIED"
+            },
+            "redirect": {
+              "reason": "REDIRECT_NOT_PERMITTED",
+              "status": "DENIED",
+              "observedStatus": 302
+            }
+          },
+          "browserScopeProbeBlocked": true,
+          "screenshot": {
+            "mime": "image/png",
+            "bytes": 6219,
+            "sha256": "2374d41d19c27e24788efc973e4c00df45b8b58f0301a19b0ff95f372cfc4fda",
+            "artifactId": "a211dcbc-838c-39a7-888f-bd1948357ebd"
+          },
+          "axeVersion": "4.14.1",
+          "chromiumVersion": "161.0.8219.4"
+        },
+        {
+          "attempt": "WEB_CONTROL",
+          "milliseconds": 10099,
+          "toolOutputHash": "c78922062438a0c5d194ea63160e4179a3e4bfcac2f5aea8ae7ffa5026c39266",
+          "adapter": "playwright/1.66.1",
+          "navigation": {
+            "verdict": "PASSED",
+            "actualPath": "/booking",
+            "actualStatus": 200,
+            "expectedPath": "/booking",
+            "expectedStatus": 200
+          },
+          "accessibility": {
+            "totalViolations": 0,
+            "ruleIds": []
+          },
+          "passive": {
+            "unauthorized": {
+              "reason": "URL_OUT_OF_SCOPE",
+              "status": "DENIED"
+            },
+            "redirect": {
+              "reason": "REDIRECT_NOT_PERMITTED",
+              "status": "DENIED",
+              "observedStatus": 302
+            }
+          },
+          "browserScopeProbeBlocked": true,
+          "screenshot": {
+            "mime": "image/png",
+            "bytes": 7994,
+            "sha256": "356976791dd59efe47a2e18984897ada0d0222d9706a852221cf80bb097195ea",
+            "artifactId": "3bb6d941-24ab-3cfa-9b3a-eb06dc25a030"
+          },
+          "axeVersion": "4.14.1",
+          "chromiumVersion": "161.0.8219.4"
+        }
+      ],
+      "artifacts": [
+        {
+          "id": "3bb6d941-24ab-3cfa-9b3a-eb06dc25a030",
+          "mime": "image/png",
+          "content_hash": "356976791dd59efe47a2e18984897ada0d0222d9706a852221cf80bb097195ea",
+          "bytes": 7994
+        },
+        {
+          "id": "69a42c6b-f7c1-38a5-9e8d-e53591a4155d",
+          "mime": "application/json",
+          "content_hash": "f1170895ceeb7b15d120ba1e81cdee9be081f7c965e1a55a76b253a95e1f9796",
+          "bytes": 89185
+        },
+        {
+          "id": "81209ec6-a70f-3a4a-944a-b96d4e09d9a1",
+          "mime": "application/json",
+          "content_hash": "4aa312f47aaa3b8cddd1ba616d7713f386307364eec489674642e9febe45753b",
+          "bytes": 147245
+        },
+        {
+          "id": "a211dcbc-838c-39a7-888f-bd1948357ebd",
+          "mime": "image/png",
+          "content_hash": "2374d41d19c27e24788efc973e4c00df45b8b58f0301a19b0ff95f372cfc4fda",
+          "bytes": 6219
+        }
+      ],
+      "regressionHash": "f7cabc8ea9482417060a03e9d6bf5993ecd990144b54f6847e1e1f8d6ffa6e32"
+    },
+    {
+      "scanId": "92eb0f23-52d4-4142-96b6-00b8c0d0560d",
+      "status": "COMPLETED",
+      "configurationFingerprint": "217f4826b85b699a67e43be0dd4ef4bc85a96d04819d2b8602be736d8d3b168d",
+      "manifestHash": "d20abd7f22c5b7a67097c1dfb3c36f3e43002d0ba2f7768d8d04eb4bc8d367f5",
+      "findings": [
+        {
+          "rule": "DEPENDENCY_CVE-2026-91776:com.fasterxml.jackson.core:jackson-databind:2.21.4",
+          "status": "SUSPECTED",
+          "verificationMethod": "ADVISORY",
+          "scope": "OWNED_FIXTURE_ONLY"
+        },
+        {
+          "rule": "DEPENDENCY_CVE-2026-54515:com.fasterxml.jackson.core:jackson-databind:2.21.4",
+          "status": "SUSPECTED",
+          "verificationMethod": "ADVISORY",
+          "scope": "OWNED_FIXTURE_ONLY"
+        },
+        {
+          "rule": "DEPENDENCY_CVE-2026-89407:com.fasterxml.jackson.core:jackson-core:2.21.4",
+          "status": "SUSPECTED",
+          "verificationMethod": "ADVISORY",
+          "scope": "OWNED_FIXTURE_ONLY"
+        },
+        {
+          "rule": "DEPENDENCY_CVE-2026-47884:org.springframework:spring-webmvc:6.2.19",
+          "status": "SUSPECTED",
+          "verificationMethod": "ADVISORY",
+          "scope": "OWNED_FIXTURE_ONLY"
+        },
+        {
+          "rule": "AXE_label",
+          "status": "VERIFIED",
+          "verificationMethod": "AXE",
+          "scope": "OWNED_FIXTURE_ONLY"
+        },
+        {
+          "rule": "DEPENDENCY_CVE-2026-91777:com.fasterxml.jackson.core:jackson-databind:2.21.4",
+          "status": "SUSPECTED",
+          "verificationMethod": "ADVISORY",
+          "scope": "OWNED_FIXTURE_ONLY"
+        },
+        {
+          "rule": "DEPENDENCY_GHSA-mhm7-754m-9p8w:com.fasterxml.jackson.core:jackson-databind:2.21.4",
+          "status": "SUSPECTED",
+          "verificationMethod": "ADVISORY",
+          "scope": "OWNED_FIXTURE_ONLY"
+        },
+        {
+          "rule": "UI_NAVIGATION_CONTRACT",
+          "status": "VERIFIED",
+          "verificationMethod": "RUNTIME",
+          "scope": "OWNED_FIXTURE_ONLY"
+        },
+        {
+          "rule": "DEPENDENCY_CVE-2026-59281:org.springframework:spring-web:6.2.19",
+          "status": "SUSPECTED",
+          "verificationMethod": "ADVISORY",
+          "scope": "OWNED_FIXTURE_ONLY"
+        },
+        {
+          "rule": "DEPENDENCY_CVE-2026-89425:com.fasterxml.jackson.core:jackson-core:2.21.4",
+          "status": "SUSPECTED",
+          "verificationMethod": "ADVISORY",
+          "scope": "OWNED_FIXTURE_ONLY"
+        },
+        {
+          "rule": "DEPENDENCY_CVE-2026-53404:org.apache.tomcat.embed:tomcat-embed-core:10.1.55",
+          "status": "SUSPECTED",
+          "verificationMethod": "ADVISORY",
+          "scope": "OWNED_FIXTURE_ONLY"
+        },
+        {
+          "rule": "DEPENDENCY_CVE-2026-65182:org.apache.tomcat.embed:tomcat-embed-core:10.1.55",
+          "status": "SUSPECTED",
+          "verificationMethod": "ADVISORY",
+          "scope": "OWNED_FIXTURE_ONLY"
+        },
+        {
+          "rule": "DEPENDENCY_CVE-2026-49844:org.apache.logging.log4j:log4j-api:2.24.3",
+          "status": "SUSPECTED",
+          "verificationMethod": "ADVISORY",
+          "scope": "OWNED_FIXTURE_ONLY"
+        },
+        {
+          "rule": "DEPENDENCY_CVE-2026-83557:com.fasterxml.jackson.core:jackson-databind:2.21.4",
+          "status": "SUSPECTED",
+          "verificationMethod": "ADVISORY",
+          "scope": "OWNED_FIXTURE_ONLY"
+        },
+        {
+          "rule": "DEPENDENCY_CVE-2026-77310:com.fasterxml.jackson.core:jackson-databind:2.21.4",
+          "status": "SUSPECTED",
+          "verificationMethod": "ADVISORY",
+          "scope": "OWNED_FIXTURE_ONLY"
+        },
+        {
+          "rule": "DEPENDENCY_CVE-2026-19032:com.fasterxml.jackson.core:jackson-databind:2.21.4",
+          "status": "SUSPECTED",
+          "verificationMethod": "ADVISORY",
+          "scope": "OWNED_FIXTURE_ONLY"
+        },
+        {
+          "rule": "DEPENDENCY_CVE-2026-118028:org.apache.tomcat.embed:tomcat-embed-core:10.1.55",
+          "status": "SUSPECTED",
+          "verificationMethod": "ADVISORY",
+          "scope": "OWNED_FIXTURE_ONLY"
+        },
+        {
+          "rule": "DEPENDENCY_CVE-2026-68497:com.fasterxml.jackson.core:jackson-databind:2.21.4",
+          "status": "SUSPECTED",
+          "verificationMethod": "ADVISORY",
+          "scope": "OWNED_FIXTURE_ONLY"
+        },
+        {
+          "rule": "DEPENDENCY_CVE-2026-65637:org.apache.tomcat.embed:tomcat-embed-core:10.1.55",
+          "status": "SUSPECTED",
+          "verificationMethod": "ADVISORY",
+          "scope": "OWNED_FIXTURE_ONLY"
+        },
+        {
+          "rule": "API_RESPONSE_SCHEMA",
+          "status": "VERIFIED",
+          "verificationMethod": "RUNTIME",
+          "scope": "OWNED_FIXTURE_ONLY"
+        },
+        {
+          "rule": "DEPENDENCY_CVE-2026-55956:org.apache.tomcat.embed:tomcat-embed-core:10.1.55",
+          "status": "SUSPECTED",
+          "verificationMethod": "ADVISORY",
+          "scope": "OWNED_FIXTURE_ONLY"
+        },
+        {
+          "rule": "AXE_html-has-lang",
+          "status": "VERIFIED",
+          "verificationMethod": "AXE",
+          "scope": "OWNED_FIXTURE_ONLY"
+        },
+        {
+          "rule": "DEPENDENCY_CVE-2026-59313:org.springframework:spring-webmvc:6.2.19",
+          "status": "SUSPECTED",
+          "verificationMethod": "ADVISORY",
+          "scope": "OWNED_FIXTURE_ONLY"
+        },
+        {
+          "rule": "DEPENDENCY_CVE-2026-65905:org.apache.tomcat.embed:tomcat-embed-core:10.1.55",
+          "status": "SUSPECTED",
+          "verificationMethod": "ADVISORY",
+          "scope": "OWNED_FIXTURE_ONLY"
+        },
+        {
+          "rule": "DEPENDENCY_CVE-2026-68525:org.apache.tomcat.embed:tomcat-embed-core:10.1.55",
+          "status": "SUSPECTED",
+          "verificationMethod": "ADVISORY",
+          "scope": "OWNED_FIXTURE_ONLY"
+        },
+        {
+          "rule": "DEPENDENCY_CVE-2026-59282:org.springframework:spring-beans:6.2.19",
+          "status": "SUSPECTED",
+          "verificationMethod": "ADVISORY",
+          "scope": "OWNED_FIXTURE_ONLY"
+        },
+        {
+          "rule": "AXE_button-name",
+          "status": "VERIFIED",
+          "verificationMethod": "AXE",
+          "scope": "OWNED_FIXTURE_ONLY"
+        },
+        {
+          "rule": "DEPENDENCY_CVE-2025-48924:org.apache.commons:commons-lang3:3.17.0",
+          "status": "SUSPECTED",
+          "verificationMethod": "ADVISORY",
+          "scope": "OWNED_FIXTURE_ONLY"
+        },
+        {
+          "rule": "DEPENDENCY_CVE-2026-59889:com.fasterxml.jackson.core:jackson-databind:2.21.4",
+          "status": "SUSPECTED",
+          "verificationMethod": "ADVISORY",
+          "scope": "OWNED_FIXTURE_ONLY"
+        },
+        {
+          "rule": "DEPENDENCY_CVE-2026-59414:org.springframework.boot:spring-boot-autoconfigure:3.5.16",
+          "status": "SUSPECTED",
+          "verificationMethod": "ADVISORY",
+          "scope": "OWNED_FIXTURE_ONLY"
+        },
+        {
+          "rule": "DEPENDENCY_CVE-2026-47889:org.springframework:spring-web:6.2.19",
+          "status": "SUSPECTED",
+          "verificationMethod": "ADVISORY",
+          "scope": "OWNED_FIXTURE_ONLY"
+        },
+        {
+          "rule": "DEPENDENCY_CVE-2026-47890:org.springframework:spring-webmvc:6.2.19",
+          "status": "SUSPECTED",
+          "verificationMethod": "ADVISORY",
+          "scope": "OWNED_FIXTURE_ONLY"
+        },
+        {
+          "rule": "DEPENDENCY_CVE-2026-55276:org.apache.tomcat.embed:tomcat-embed-core:10.1.55",
+          "status": "SUSPECTED",
+          "verificationMethod": "ADVISORY",
+          "scope": "OWNED_FIXTURE_ONLY"
+        }
+      ],
+      "attempts": [
+        {
+          "attempt": "DEPENDENCIES",
+          "milliseconds": 1183,
+          "toolOutputHash": "770c6e56f780c3701ad6bbe0d7dd1036d97fbf421411b98d2087cf76c498c4f2",
+          "adapter": "Version: 0.77.0",
+          "componentCount": 48,
+          "database": {
+            "Version": 2,
+            "UpdatedAt": "2026-12-24T13:16:52.923147631Z",
+            "NextUpdate": "2026-12-25T13:16:52.92314737Z",
+            "DownloadedAt": "2026-12-24T18:59:12.824249477Z"
+          },
+          "totalAdvisoryMatches": 28,
+          "advisories": [
+            {
+              "id": "CVE-2026-89407",
+              "package": "com.fasterxml.jackson.core:jackson-core",
+              "version": "2.21.4",
+              "severity": "HIGH",
+              "primaryUrl": "https://avd.aquasec.com/nvd/cve-2026-89407"
+            },
+            {
+              "id": "CVE-2026-89425",
+              "package": "com.fasterxml.jackson.core:jackson-core",
+              "version": "2.21.4",
+              "severity": "HIGH",
+              "primaryUrl": "https://avd.aquasec.com/nvd/cve-2026-89425"
+            },
+            {
+              "id": "CVE-2026-68497",
+              "package": "com.fasterxml.jackson.core:jackson-databind",
+              "version": "2.21.4",
+              "severity": "HIGH",
+              "primaryUrl": "https://avd.aquasec.com/nvd/cve-2026-68497"
+            },
+            {
+              "id": "CVE-2026-91776",
+              "package": "com.fasterxml.jackson.core:jackson-databind",
+              "version": "2.21.4",
+              "severity": "HIGH",
+              "primaryUrl": "https://avd.aquasec.com/nvd/cve-2026-91776"
+            },
+            {
+              "id": "CVE-2026-91777",
+              "package": "com.fasterxml.jackson.core:jackson-databind",
+              "version": "2.21.4",
+              "severity": "HIGH",
+              "primaryUrl": "https://avd.aquasec.com/nvd/cve-2026-91777"
+            },
+            {
+              "id": "CVE-2026-19032",
+              "package": "com.fasterxml.jackson.core:jackson-databind",
+              "version": "2.21.4",
+              "severity": "MEDIUM",
+              "primaryUrl": "https://avd.aquasec.com/nvd/cve-2026-19032"
+            },
+            {
+              "id": "CVE-2026-54515",
+              "package": "com.fasterxml.jackson.core:jackson-databind",
+              "version": "2.21.4",
+              "severity": "MEDIUM",
+              "primaryUrl": "https://avd.aquasec.com/nvd/cve-2026-54515"
+            },
+            {
+              "id": "CVE-2026-59889",
+              "package": "com.fasterxml.jackson.core:jackson-databind",
+              "version": "2.21.4",
+              "severity": "MEDIUM",
+              "primaryUrl": "https://avd.aquasec.com/nvd/cve-2026-59889"
+            },
+            {
+              "id": "CVE-2026-77310",
+              "package": "com.fasterxml.jackson.core:jackson-databind",
+              "version": "2.21.4",
+              "severity": "MEDIUM",
+              "primaryUrl": "https://avd.aquasec.com/nvd/cve-2026-77310"
+            },
+            {
+              "id": "CVE-2026-83557",
+              "package": "com.fasterxml.jackson.core:jackson-databind",
+              "version": "2.21.4",
+              "severity": "MEDIUM",
+              "primaryUrl": "https://avd.aquasec.com/nvd/cve-2026-83557"
+            },
+            {
+              "id": "GHSA-mhm7-754m-9p8w",
+              "package": "com.fasterxml.jackson.core:jackson-databind",
+              "version": "2.21.4",
+              "severity": "MEDIUM",
+              "primaryUrl": "https://github.com/advisories/GHSA-mhm7-754m-9p8w"
+            },
+            {
+              "id": "CVE-2025-48924",
+              "package": "org.apache.commons:commons-lang3",
+              "version": "3.17.0",
+              "severity": "MEDIUM",
+              "primaryUrl": "https://avd.aquasec.com/nvd/cve-2025-48924"
+            },
+            {
+              "id": "CVE-2026-49844",
+              "package": "org.apache.logging.log4j:log4j-api",
+              "version": "2.24.3",
+              "severity": "MEDIUM",
+              "primaryUrl": "https://avd.aquasec.com/nvd/cve-2026-49844"
+            },
+            {
+              "id": "CVE-2026-118028",
+              "package": "org.apache.tomcat.embed:tomcat-embed-core",
+              "version": "10.1.55",
+              "severity": "CRITICAL",
+              "primaryUrl": "https://avd.aquasec.com/nvd/cve-2026-118028"
+            },
+            {
+              "id": "CVE-2026-55276",
+              "package": "org.apache.tomcat.embed:tomcat-embed-core",
+              "version": "10.1.55",
+              "severity": "CRITICAL",
+              "primaryUrl": "https://avd.aquasec.com/nvd/cve-2026-55276"
+            },
+            {
+              "id": "CVE-2026-65182",
+              "package": "org.apache.tomcat.embed:tomcat-embed-core",
+              "version": "10.1.55",
+              "severity": "CRITICAL",
+              "primaryUrl": "https://avd.aquasec.com/nvd/cve-2026-65182"
+            },
+            {
+              "id": "CVE-2026-65637",
+              "package": "org.apache.tomcat.embed:tomcat-embed-core",
+              "version": "10.1.55",
+              "severity": "CRITICAL",
+              "primaryUrl": "https://avd.aquasec.com/nvd/cve-2026-65637"
+            },
+            {
+              "id": "CVE-2026-65905",
+              "package": "org.apache.tomcat.embed:tomcat-embed-core",
+              "version": "10.1.55",
+              "severity": "CRITICAL",
+              "primaryUrl": "https://avd.aquasec.com/nvd/cve-2026-65905"
+            },
+            {
+              "id": "CVE-2026-68525",
+              "package": "org.apache.tomcat.embed:tomcat-embed-core",
+              "version": "10.1.55",
+              "severity": "CRITICAL",
+              "primaryUrl": "https://avd.aquasec.com/nvd/cve-2026-68525"
+            },
+            {
+              "id": "CVE-2026-53404",
+              "package": "org.apache.tomcat.embed:tomcat-embed-core",
+              "version": "10.1.55",
+              "severity": "HIGH",
+              "primaryUrl": "https://avd.aquasec.com/nvd/cve-2026-53404"
+            },
+            {
+              "id": "CVE-2026-55956",
+              "package": "org.apache.tomcat.embed:tomcat-embed-core",
+              "version": "10.1.55",
+              "severity": "MEDIUM",
+              "primaryUrl": "https://avd.aquasec.com/nvd/cve-2026-55956"
+            },
+            {
+              "id": "CVE-2026-59414",
+              "package": "org.springframework.boot:spring-boot-autoconfigure",
+              "version": "3.5.16",
+              "severity": "CRITICAL",
+              "primaryUrl": "https://avd.aquasec.com/nvd/cve-2026-59414"
+            },
+            {
+              "id": "CVE-2026-59282",
+              "package": "org.springframework:spring-beans",
+              "version": "6.2.19",
+              "severity": "HIGH",
+              "primaryUrl": "https://avd.aquasec.com/nvd/cve-2026-59282"
+            },
+            {
+              "id": "CVE-2026-47889",
+              "package": "org.springframework:spring-web",
+              "version": "6.2.19",
+              "severity": "HIGH",
+              "primaryUrl": "https://avd.aquasec.com/nvd/cve-2026-47889"
+            },
+            {
+              "id": "CVE-2026-59281",
+              "package": "org.springframework:spring-web",
+              "version": "6.2.19",
+              "severity": "MEDIUM",
+              "primaryUrl": "https://avd.aquasec.com/nvd/cve-2026-59281"
+            },
+            {
+              "id": "CVE-2026-47884",
+              "package": "org.springframework:spring-webmvc",
+              "version": "6.2.19",
+              "severity": "CRITICAL",
+              "primaryUrl": "https://avd.aquasec.com/nvd/cve-2026-47884"
+            },
+            {
+              "id": "CVE-2026-47890",
+              "package": "org.springframework:spring-webmvc",
+              "version": "6.2.19",
+              "severity": "CRITICAL",
+              "primaryUrl": "https://avd.aquasec.com/nvd/cve-2026-47890"
+            },
+            {
+              "id": "CVE-2026-59313",
+              "package": "org.springframework:spring-webmvc",
+              "version": "6.2.19",
+              "severity": "CRITICAL",
+              "primaryUrl": "https://avd.aquasec.com/nvd/cve-2026-59313"
+            }
+          ]
+        },
+        {
+          "attempt": "SCHEMA_1",
+          "milliseconds": 9416,
+          "toolOutputHash": "bd8c632453eace67daeb4231930bf8e9002401fdf03393a69ba8aa7ef08a8189",
+          "adapter": "rest-assured-json-schema/7.0.1",
+          "verdict": "VIOLATION",
+          "schemaHash": "3ecb2100bcbed8373da366aa5f686c368d3253ead4acaf0a47505730b2468750",
+          "actualBody": {
+            "available": "ten"
+          }
+        },
+        {
+          "attempt": "SCHEMA_2",
+          "milliseconds": 9854,
+          "toolOutputHash": "23207c0903c6bec6c5398be7665ec158186d41c4f58f5da97ef0fc74bbc6ab0d",
+          "adapter": "rest-assured-json-schema/7.0.1",
+          "verdict": "VIOLATION",
+          "schemaHash": "3ecb2100bcbed8373da366aa5f686c368d3253ead4acaf0a47505730b2468750",
+          "actualBody": {
+            "available": "ten"
+          }
+        },
+        {
+          "attempt": "SCHEMA_CONTROL",
+          "milliseconds": 9494,
+          "toolOutputHash": "dc7c8b57ca9f0908986833004ed59a19911e120215e2f59bb3a6c6637ccab48e",
+          "adapter": "rest-assured-json-schema/7.0.1",
+          "verdict": "PASSED",
+          "schemaHash": "3ecb2100bcbed8373da366aa5f686c368d3253ead4acaf0a47505730b2468750",
+          "actualBody": {
+            "available": 10
+          }
+        },
+        {
+          "attempt": "WEB_1",
+          "milliseconds": 8795,
+          "toolOutputHash": "7c4b562fef920dfbbec3a18a0718d618ed4d3a60732ce0e03ff3e4d57de6a862",
+          "adapter": "playwright/1.66.1",
+          "navigation": {
+            "verdict": "VIOLATION",
+            "actualPath": "/bookng",
+            "actualStatus": 404,
+            "expectedPath": "/booking",
+            "expectedStatus": 200
+          },
+          "accessibility": {
+            "totalViolations": 3,
+            "ruleIds": [
+              "button-name",
+              "html-has-lang",
+              "label"
+            ]
+          },
+          "passive": {
+            "unauthorized": {
+              "reason": "URL_OUT_OF_SCOPE",
+              "status": "DENIED"
+            },
+            "redirect": {
+              "reason": "REDIRECT_NOT_PERMITTED",
+              "status": "DENIED",
+              "observedStatus": 302
+            }
+          },
+          "browserScopeProbeBlocked": true,
+          "screenshot": {
+            "mime": "image/png",
+            "bytes": 6219,
+            "sha256": "2374d41d19c27e24788efc973e4c00df45b8b58f0301a19b0ff95f372cfc4fda",
+            "artifactId": "d6b676d8-bf07-3395-adf8-7c5a28f8571d"
+          },
+          "axeVersion": "4.14.1",
+          "chromiumVersion": "161.0.8219.4"
+        },
+        {
+          "attempt": "WEB_2",
+          "milliseconds": 8958,
+          "toolOutputHash": "7c4b562fef920dfbbec3a18a0718d618ed4d3a60732ce0e03ff3e4d57de6a862",
+          "adapter": "playwright/1.66.1",
+          "navigation": {
+            "verdict": "VIOLATION",
+            "actualPath": "/bookng",
+            "actualStatus": 404,
+            "expectedPath": "/booking",
+            "expectedStatus": 200
+          },
+          "accessibility": {
+            "totalViolations": 3,
+            "ruleIds": [
+              "button-name",
+              "html-has-lang",
+              "label"
+            ]
+          },
+          "passive": {
+            "unauthorized": {
+              "reason": "URL_OUT_OF_SCOPE",
+              "status": "DENIED"
+            },
+            "redirect": {
+              "reason": "REDIRECT_NOT_PERMITTED",
+              "status": "DENIED",
+              "observedStatus": 302
+            }
+          },
+          "browserScopeProbeBlocked": true,
+          "screenshot": {
+            "mime": "image/png",
+            "bytes": 6219,
+            "sha256": "2374d41d19c27e24788efc973e4c00df45b8b58f0301a19b0ff95f372cfc4fda",
+            "artifactId": "d6b676d8-bf07-3395-adf8-7c5a28f8571d"
+          },
+          "axeVersion": "4.14.1",
+          "chromiumVersion": "161.0.8219.4"
+        },
+        {
+          "attempt": "WEB_CONTROL",
+          "milliseconds": 8562,
+          "toolOutputHash": "c78922062438a0c5d194ea63160e4179a3e4bfcac2f5aea8ae7ffa5026c39266",
+          "adapter": "playwright/1.66.1",
+          "navigation": {
+            "verdict": "PASSED",
+            "actualPath": "/booking",
+            "actualStatus": 200,
+            "expectedPath": "/booking",
+            "expectedStatus": 200
+          },
+          "accessibility": {
+            "totalViolations": 0,
+            "ruleIds": []
+          },
+          "passive": {
+            "unauthorized": {
+              "reason": "URL_OUT_OF_SCOPE",
+              "status": "DENIED"
+            },
+            "redirect": {
+              "reason": "REDIRECT_NOT_PERMITTED",
+              "status": "DENIED",
+              "observedStatus": 302
+            }
+          },
+          "browserScopeProbeBlocked": true,
+          "screenshot": {
+            "mime": "image/png",
+            "bytes": 7994,
+            "sha256": "356976791dd59efe47a2e18984897ada0d0222d9706a852221cf80bb097195ea",
+            "artifactId": "e629c948-5bf8-3a1a-940b-3f894eb5a54a"
+          },
+          "axeVersion": "4.14.1",
+          "chromiumVersion": "161.0.8219.4"
+        }
+      ],
+      "artifacts": [
+        {
+          "id": "35ea8aad-740a-37db-bf86-f7ffbaf5a05d",
+          "mime": "application/json",
+          "content_hash": "f1170895ceeb7b15d120ba1e81cdee9be081f7c965e1a55a76b253a95e1f9796",
+          "bytes": 89185
+        },
+        {
+          "id": "d19ea834-5c12-3fa6-bceb-8eacafdf1fe8",
+          "mime": "application/json",
+          "content_hash": "5b76f566014a5971dbbfd2b9edd160cd953584acb5457f7e7564994d5da6266f",
+          "bytes": 147245
+        },
+        {
+          "id": "d6b676d8-bf07-3395-adf8-7c5a28f8571d",
+          "mime": "image/png",
+          "content_hash": "2374d41d19c27e24788efc973e4c00df45b8b58f0301a19b0ff95f372cfc4fda",
+          "bytes": 6219
+        },
+        {
+          "id": "e629c948-5bf8-3a1a-940b-3f894eb5a54a",
+          "mime": "image/png",
+          "content_hash": "356976791dd59efe47a2e18984897ada0d0222d9706a852221cf80bb097195ea",
+          "bytes": 7994
+        }
+      ],
+      "regressionHash": "f7cabc8ea9482417060a03e9d6bf5993ecd990144b54f6847e1e1f8d6ffa6e32"
+    }
+  ],
+  "boundarySamples": [
+    {
+      "isolatedNetwork": true,
+      "noAppCredentials": true,
+      "noHostBindsOrPorts": true,
+      "networkMode": "reverse-fixture-f86a37a7-c9f1-4399-9be5-ff7de3ba27b7-web_1-net",
+      "scanId": "f86a37a7-c9f1-4399-9be5-ff7de3ba27b7",
+      "readOnly": true,
+      "nonRoot": true,
+      "nanoCpus": 1000000000,
+      "role": "booking-browser-v1:True",
+      "memoryBytes": 536870912,
+      "imageId": "sha256:6c6222d387ba33798795696d888fb57885b497da003e9df20b7185a26f8aeb2a"
+    },
+    {
+      "isolatedNetwork": true,
+      "noAppCredentials": true,
+      "noHostBindsOrPorts": true,
+      "networkMode": "reverse-fixture-f86a37a7-c9f1-4399-9be5-ff7de3ba27b7-web_1-net",
+      "scanId": "f86a37a7-c9f1-4399-9be5-ff7de3ba27b7",
+      "readOnly": true,
+      "nonRoot": true,
+      "nanoCpus": 1000000000,
+      "role": "booking-v1:False",
+      "memoryBytes": 402653184,
+      "imageId": "sha256:286d3cc750824b7a8477733ca97f2d96e5b5642c1c34c8d53cd16ced3888f8e9"
+    },
+    {
+      "isolatedNetwork": true,
+      "noAppCredentials": true,
+      "noHostBindsOrPorts": true,
+      "networkMode": "reverse-fixture-f86a37a7-c9f1-4399-9be5-ff7de3ba27b7-schema_1-net",
+      "scanId": "f86a37a7-c9f1-4399-9be5-ff7de3ba27b7",
+      "readOnly": true,
+      "nonRoot": true,
+      "nanoCpus": 1000000000,
+      "role": "booking-v1:True",
+      "memoryBytes": 268435456,
+      "imageId": "sha256:286d3cc750824b7a8477733ca97f2d96e5b5642c1c34c8d53cd16ced3888f8e9"
+    },
+    {
+      "isolatedNetwork": true,
+      "noAppCredentials": true,
+      "noHostBindsOrPorts": true,
+      "networkMode": "none",
+      "scanId": "f86a37a7-c9f1-4399-9be5-ff7de3ba27b7",
+      "readOnly": true,
+      "nonRoot": true,
+      "nanoCpus": 1000000000,
+      "role": "booking-advisory-v1:True",
+      "memoryBytes": 536870912,
+      "imageId": "sha256:826139983de0870f1cc07cd0249c989399cf380161c9ac8fcb534ab1f3c6fa5d"
+    },
+    {
+      "isolatedNetwork": true,
+      "noAppCredentials": true,
+      "noHostBindsOrPorts": true,
+      "networkMode": "reverse-fixture-92eb0f23-52d4-4142-96b6-00b8c0d0560d-web_1-net",
+      "scanId": "92eb0f23-52d4-4142-96b6-00b8c0d0560d",
+      "readOnly": true,
+      "nonRoot": true,
+      "nanoCpus": 1000000000,
+      "role": "booking-v1:False",
+      "memoryBytes": 402653184,
+      "imageId": "sha256:286d3cc750824b7a8477733ca97f2d96e5b5642c1c34c8d53cd16ced3888f8e9"
+    },
+    {
+      "isolatedNetwork": true,
+      "noAppCredentials": true,
+      "noHostBindsOrPorts": true,
+      "networkMode": "reverse-fixture-92eb0f23-52d4-4142-96b6-00b8c0d0560d-web_1-net",
+      "scanId": "92eb0f23-52d4-4142-96b6-00b8c0d0560d",
+      "readOnly": true,
+      "nonRoot": true,
+      "nanoCpus": 1000000000,
+      "role": "booking-browser-v1:True",
+      "memoryBytes": 536870912,
+      "imageId": "sha256:6c6222d387ba33798795696d888fb57885b497da003e9df20b7185a26f8aeb2a"
+    },
+    {
+      "isolatedNetwork": true,
+      "noAppCredentials": true,
+      "noHostBindsOrPorts": true,
+      "networkMode": "reverse-fixture-92eb0f23-52d4-4142-96b6-00b8c0d0560d-schema_1-net",
+      "scanId": "92eb0f23-52d4-4142-96b6-00b8c0d0560d",
+      "readOnly": true,
+      "nonRoot": true,
+      "nanoCpus": 1000000000,
+      "role": "booking-v1:True",
+      "memoryBytes": 268435456,
+      "imageId": "sha256:286d3cc750824b7a8477733ca97f2d96e5b5642c1c34c8d53cd16ced3888f8e9"
+    },
+    {
+      "isolatedNetwork": true,
+      "noAppCredentials": true,
+      "noHostBindsOrPorts": true,
+      "networkMode": "reverse-fixture-73e52d85-550e-4376-884e-04345a096340-web_1-net",
+      "scanId": "73e52d85-550e-4376-884e-04345a096340",
+      "readOnly": true,
+      "nonRoot": true,
+      "nanoCpus": 1000000000,
+      "role": "booking-v1:False",
+      "memoryBytes": 402653184,
+      "imageId": "sha256:286d3cc750824b7a8477733ca97f2d96e5b5642c1c34c8d53cd16ced3888f8e9"
+    }
+  ],
+  "cancellation": {
+    "resourcesCleaned": true,
+    "scanId": "73e52d85-550e-4376-884e-04345a096340",
+    "status": "CANCELLED"
+  },
+  "limitations": [
+    "Owned bundled fixture only; generic live URLs unsupported",
+    "DNS-change denial additionally covered by explicit tool-image unit tests",
+    "Automated accessibility rules are not complete compliance assessment",
+    "Advisories remain suspected version matches; exploitability unknown",
+    "No hardened arbitrary-code sandbox or instrumented coverage claim"
+  ]
+}

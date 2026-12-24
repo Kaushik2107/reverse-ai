@@ -74,7 +74,7 @@ class RuntimeActivities implements RuntimeScanWorkflow.Activities {
     public void cleanup(String value) {
         UUID id=UUID.fromString(value);
         phase(id,"CLEANING");
-        db.update("update scans set error_code=coalesce(error_code,'RUNTIME_INCOMPLETE') where id=? and status='CLEANING' and (select count(*) from runtime_attempts where scan_id=?)<3",id,id);
+        db.update("update scans set error_code=coalesce(error_code,'RUNTIME_INCOMPLETE') where id=? and status='CLEANING' and (select count(*) from runtime_attempts where scan_id=?)<case when configuration->>'profile'='TRUSTED_WEB' then 7 else 3 end",id,id);
         try{sandbox.cleanupScan(id);}catch(Exception unavailable){throw io.temporal.failure.ApplicationFailure.newFailure("Fixture cleanup pending","RUNTIME_CLEANUP_PENDING");}
     }
     private void phase(UUID id,String phase) {

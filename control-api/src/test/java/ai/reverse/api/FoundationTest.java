@@ -27,7 +27,7 @@ class FoundationTest {
         db.update("delete from model_quota");
         db.update("delete from model_provider_state");
         db.update("delete from agent_tasks");db.update("delete from agent_plans");
-        db.update("delete from runtime_regressions");db.update("delete from runtime_attempts");
+        db.update("delete from evidence_artifacts");db.update("delete from runtime_regressions");db.update("delete from runtime_attempts");
         if(Boolean.TRUE.equals(db.queryForObject("select to_regclass('chunk_vectors') is not null",Boolean.class)))db.update("delete from chunk_vectors");
         db.update("delete from code_graph_edges"); db.update("delete from code_graph_nodes"); db.update("delete from code_chunks");
         db.update("delete from scan_events"); db.update("delete from findings"); db.update("delete from scan_files"); db.update("delete from scans");
