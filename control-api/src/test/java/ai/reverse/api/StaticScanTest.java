@@ -37,6 +37,8 @@ class StaticScanTest extends FoundationTest {
     @Autowired AgentActivities agents;
     @Autowired RuntimeActivities runtime;
     @Autowired WebActivities web;
+    @Autowired SourceIndexService indexer;
+    @Autowired SourceParsers parsers;
     private final ObjectMapper mapper=new ObjectMapper();
     @Test void actualTemporalStaticScanCleanControlAndIdempotentEvidence() throws Exception {
         String fixture="fixture_"+UUID.randomUUID().toString().replace("-","");
@@ -87,7 +89,7 @@ class StaticScanTest extends FoundationTest {
                 .andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(0));
             mvc.perform(get("/api/v1/scans/"+badScan+"/findings?limit=101").with(httpBasic("alpha","test-only-alpha"))).andExpect(status().isBadRequest());
             mvc.perform(get("/api/v1/scans/"+badScan+"/export").with(httpBasic("beta","test-only-beta"))).andExpect(status().isNotFound());
-            var activity=new StaticScanActivities(db,mapper,new FixturePolicy(ROOT.toString()),new org.springframework.jdbc.support.JdbcTransactionManager(db.getDataSource()));
+            var activity=new StaticScanActivities(db,mapper,new FixturePolicy(ROOT.toString()),new org.springframework.jdbc.support.JdbcTransactionManager(db.getDataSource()),indexer,parsers);
             activity.inspect(badScan.toString()); activity.finish(badScan.toString(),"COMPLETED");
             assertEquals(1,db.queryForObject("select count(*) from findings where scan_id=?",Integer.class,badScan));
             Files.writeString(source.resolve("Example.java"),"class Example { int value() { return 7/1; } }");

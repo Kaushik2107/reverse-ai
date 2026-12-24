@@ -64,6 +64,7 @@ class FixtureSandbox {
         removeOwned("network",network,lease);
     }
     void cleanupScan(UUID scan) throws Exception {
+        removeOwned("container","reverse-parser-"+scan,scan+"-parser");
         for(String attempt:List.of("REPRODUCE_1","REPRODUCE_2","CLEAN_CONTROL","WEB_1","WEB_2","WEB_CONTROL","SCHEMA_1","SCHEMA_2","SCHEMA_CONTROL","DEPENDENCIES","QA_1","QA_2")){
             String lease=scan+"-"+attempt.toLowerCase(Locale.ROOT),prefix="reverse-fixture-"+lease;
             if(attempt.startsWith("QA_"))removeOwned("container",prefix+"-proxy",lease);

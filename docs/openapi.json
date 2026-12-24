@@ -916,7 +916,7 @@
     },
     "/scans/{id}/coverage": {
       "get": {
-        "description": "Separate static file and explicit runtime attempt denominators; line/branch instrumentation remains NOT_RUN",
+        "description": "Separate file, durable index/cache/impact and runtime attempt denominators; JaCoCo counters exist only for actual instrumented named-class attempts",
         "responses": {
           "200": {
             "description": "Successful response",

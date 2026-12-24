@@ -1,0 +1,1 @@
+{"scope":"Owned literal-expression AST fixtures only; no execution-reachability claim","seeds":[{"path":"charge.ts","rule":"JS_BIGINT_ZERO_DIVISOR"},{"path":"quantity.js","rule":"JS_BIGINT_ZERO_DIVISOR"},{"path":"service.py","rule":"PYTHON_LITERAL_ZERO_DIVISOR"}],"clean":["helper.ts","clean.ts","clean.js","clean.py"]}

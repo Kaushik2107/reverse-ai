@@ -5,6 +5,8 @@ type Scan={id:string;status:string;manifest_hash:string|null;error_code?:string|
 type Finding={id:string;evidence:Evidence};
 type Evidence={path?:string;commit:string;issue:{rule:string;startLine?:number;expected:string;actual:string;verificationMethod:string;status?:string};limitations:string;observations?:{first?:{screenshot?:{artifactId?:string}}}};
 type QaMeasurement={attempt:string;artifact_id:string;artifact_hash:string;evidence:{contractMet:boolean;coverage:{scope:string[];counters:Record<string,{covered:number;missed:number;total:number;denominatorStatus:string}>};load:{requests:number;p95Milliseconds:number;p95ObjectiveMilliseconds:number;objectiveMet:boolean};mutations:{total:number;detected:number;statuses:Record<string,number>};traces:{spanCount:number;scope:string};concurrency:{requests:number;remainingAvailable:number;invariantMet:boolean};resilience:{timeoutObserved:boolean;recoveryMilliseconds:number;recoveryObjectiveMet:boolean}}};
+type PathSample={count:number;paths:string[];truncated:boolean};
+type IndexEvidence={base_scan_id:string|null;analyzed_files:number;reused_files:number;persisted_files:number;total_files:number;completed:boolean;evidence:{added?:PathSample;changed?:PathSample;deleted?:PathSample;affected?:PathSample;dependencyScope?:string}};
 export default function Console() {
   const [authorization,setAuthorization]=useState(''),[csrf,setCsrf]=useState(''),[projects,setProjects]=useState<Project[]>([]),[project,setProject]=useState('');
   const [scan,setScan]=useState<Scan|null>(null),[findings,setFindings]=useState<Finding[]>([]),[error,setError]=useState('');
@@ -12,6 +14,7 @@ export default function Console() {
   const [plan,setPlan]=useState<{id:string;executionStatus?:string;plan?:unknown}|null>(null);
   const [execution,setExecution]=useState<unknown>(null);
   const [measurements,setMeasurements]=useState<QaMeasurement[]|null>(null);
+  const [indexing,setIndexing]=useState<IndexEvidence[]|null>(null);
   const [preview,setPreview]=useState<string|null>(null);const sessionGeneration=useRef(0);
   useEffect(()=>()=>{if(preview)URL.revokeObjectURL(preview);},[preview]);
   async function showArtifact(artifact:string){
@@ -40,6 +43,7 @@ export default function Console() {
     if(!response.ok) throw new Error(`Request failed (${response.status})`);
     return response.json();
   }
+  async function loadIndexing(){if(!scan)return;const generation=sessionGeneration.current;try{const report=await api(`scans/${scan.id}/coverage`);if(generation===sessionGeneration.current)setIndexing(report.indexing);}catch{setError('Source indexing evidence unavailable.');}}
   async function login(event:React.FormEvent<HTMLFormElement>) {
     event.preventDefault();setError('');const form=new FormData(event.currentTarget);
     const auth='Basic '+btoa(`${form.get('username')}:${form.get('password')}`);
@@ -55,17 +59,19 @@ export default function Console() {
   },[scan?.id,scan?.status,authorization,csrf]);
   return <section><h2>Scan console</h2>{error&&<p role="alert">{error}</p>}
     {!authorization?<form onSubmit={login}><label>Username <input name="username" autoComplete="username" required/></label><label>Password <input name="password" type="password" autoComplete="current-password" required/></label><button>Sign in</button></form>:<>
-      <button onClick={()=>{sessionGeneration.current++;setPreview(null);setMeasurements(null);setAuthorization('');setCsrf('');setProjects([]);setScan(null);setFindings([]);}}>Sign out of this tab</button>
+      <button onClick={()=>{sessionGeneration.current++;setPreview(null);setIndexing(null);setMeasurements(null);setAuthorization('');setCsrf('');setProjects([]);setScan(null);setFindings([]);}}>Sign out of this tab</button>
       <form onSubmit={async e=>{e.preventDefault();setError('');const form=new FormData(e.currentTarget);try{const p=await api('projects',{name:form.get('name'),modelDataConsent:form.get('consent')?'EXTERNAL_ALLOWED':'LOCAL_ONLY'},crypto.randomUUID());setProjects([...projects,p]);setProject(p.id);}catch{setError('Project creation failed.');}}}>
         <label>Project name <input name="name" maxLength={120} required/></label><label><input name="consent" type="checkbox"/> Allow external AI analysis of this project&apos;s masked source context</label><button>Create project</button>
       </form>
-      <form onSubmit={async e=>{e.preventDefault();setError('');const form=new FormData(e.currentTarget);if(['web','runtime','qa'].filter(name=>form.get(name)).length>1){setError('Choose one execution profile for this scan.');return;}const profile=form.get('qa')?'TRUSTED_QA':form.get('web')?'TRUSTED_WEB':(form.get('runtime')?'TRUSTED_FIXTURE':'STATIC_ONLY');try{const grant=await api(`projects/${project}/scope-grants`,{fixture:form.get('fixture'),commit:form.get('commit'),executionProfile:profile});const next=await api(`projects/${project}/scans`,{scopeGrantId:grant.id,profile},crypto.randomUUID());sessionGeneration.current++;setFindings([]);setPreview(null);setMeasurements(null);setRetrieval(null);setPlan(null);setExecution(null);setScan(next);}catch{setError('Scan could not start. Confirm approved fixture, exact commit and Temporal availability.');}}}>
+      <form onSubmit={async e=>{e.preventDefault();setError('');const form=new FormData(e.currentTarget);if(['web','runtime','qa'].filter(name=>form.get(name)).length>1){setError('Choose one execution profile for this scan.');return;}const profile=form.get('qa')?'TRUSTED_QA':form.get('web')?'TRUSTED_WEB':(form.get('runtime')?'TRUSTED_FIXTURE':'STATIC_ONLY');try{const grant=await api(`projects/${project}/scope-grants`,{fixture:form.get('fixture'),commit:form.get('commit'),executionProfile:profile});const next=await api(`projects/${project}/scans`,{scopeGrantId:grant.id,profile},crypto.randomUUID());sessionGeneration.current++;setFindings([]);setPreview(null);setIndexing(null);setMeasurements(null);setRetrieval(null);setPlan(null);setExecution(null);setScan(next);}catch{setError('Scan could not start. Confirm approved fixture, exact commit and Temporal availability.');}}}>
         <label>Project <select value={project} onChange={e=>setProject(e.target.value)} required><option value="">Choose project</option>{projects.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
         <label>Approved fixture name <input name="fixture" pattern="[A-Za-z0-9_-]{1,100}" required/></label>
         <label>Exact commit SHA <input name="commit" pattern="[0-9a-f]{40}" required/></label>
         <label><input type="checkbox" name="runtime"/> Authorize bundled trusted-fixture runtime (requires operator setup)</label><label><input type="checkbox" name="web"/> Authorize extended owned-fixture browser, schema and advisory QA</label><label><input type="checkbox" name="qa"/> Authorize owned QA fixture concurrency, load and recovery measurements</label><button disabled={!project}>Start scan</button>
       </form>
       {scan&&<section aria-live="polite"><h3>Scan {scan.id}</h3><p>Status: {scan.status}</p>{scan.error_code&&<p role="alert">Scan could not finish: {scan.error_code}</p>}{scan.manifest_hash&&<p>Manifest: <code>{scan.manifest_hash}</code></p>}
+        <button onClick={loadIndexing}>Load source indexing evidence</button>
+        {indexing!==null&&<section aria-label="Source indexing evidence"><h3>Source indexing evidence</h3>{indexing.length===0&&<p>No index progress recorded.</p>}{indexing.map((row,index)=><article key={index}><p>Persisted files: {row.persisted_files}/{row.total_files}; analyzed: {row.analyzed_files}; reused: {row.reused_files}.</p><p>Snapshot index: {row.completed?'COMPLETE':'IN PROGRESS OR INCOMPLETE'}</p>{row.completed&&<><p>{row.evidence.dependencyScope}</p>{(['added','changed','deleted','affected'] as const).map(kind=>{const sample=row.evidence[kind];return sample&&<details key={kind}><summary>{kind}: {sample.count}{sample.truncated?' (path list truncated)':''}</summary><pre>{sample.paths.join('\n')}</pre></details>;})}</>}</article>)}</section>}
         {scan.status==='PARTIAL'&&<p role="alert">Some source or execution steps were incomplete. Available evidence covers only the recorded portion; inspect the error code and coverage gaps.</p>}
         {!['COMPLETED','PARTIAL','FAILED','CANCELLED'].includes(scan.status)&&<button onClick={async()=>{try{setScan(await api(`scans/${scan.id}/cancel`,{},crypto.randomUUID()));}catch{setError('Cancellation request failed.');}}}>Cancel scan</button>}
         <button onClick={async()=>{try{const report=await api(`scans/${scan.id}/export`);const url=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=`scan-${scan.id}.json`;a.click();URL.revokeObjectURL(url);}catch{setError('Export failed.');}}}>Export JSON</button>

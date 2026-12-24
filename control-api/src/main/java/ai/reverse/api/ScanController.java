@@ -16,8 +16,8 @@ import io.temporal.client.WorkflowClient;
 @RestController
 @RequestMapping("/api/v1")
 class ScanController {
-    private final JdbcTemplate db; private final FixturePolicy fixtures; private final ObjectProvider<WorkflowClient> temporal;private final com.fasterxml.jackson.databind.ObjectMapper json;private final RuntimeFixturePolicy runtime;private final QaFixturePolicy qa;
-    ScanController(JdbcTemplate db,FixturePolicy fixtures,ObjectProvider<WorkflowClient> temporal,com.fasterxml.jackson.databind.ObjectMapper json,RuntimeFixturePolicy runtime,QaFixturePolicy qa) {this.db=db;this.fixtures=fixtures;this.temporal=temporal;this.json=json;this.runtime=runtime;this.qa=qa;}
+    private final JdbcTemplate db; private final FixturePolicy fixtures; private final ObjectProvider<WorkflowClient> temporal;private final com.fasterxml.jackson.databind.ObjectMapper json;private final RuntimeFixturePolicy runtime;private final QaFixturePolicy qa;private final SourceParsers parsers;
+    ScanController(JdbcTemplate db,FixturePolicy fixtures,ObjectProvider<WorkflowClient> temporal,com.fasterxml.jackson.databind.ObjectMapper json,RuntimeFixturePolicy runtime,QaFixturePolicy qa,SourceParsers parsers) {this.db=db;this.fixtures=fixtures;this.temporal=temporal;this.json=json;this.runtime=runtime;this.qa=qa;this.parsers=parsers;}
     record Grant(@NotBlank String fixture,@Pattern(regexp="[0-9a-f]{40}") @NotNull String commit,@Pattern(regexp="STATIC_ONLY|TRUSTED_FIXTURE|TRUSTED_WEB|TRUSTED_QA") String executionProfile) {}
     record Start(@NotNull UUID scopeGrantId,@Pattern(regexp="STATIC_ONLY|TRUSTED_FIXTURE|TRUSTED_WEB|TRUSTED_QA") String profile) {}
     @PostMapping("/projects/{project}/scope-grants") @ResponseStatus(HttpStatus.CREATED)
@@ -67,6 +67,9 @@ class ScanController {
             var frozen=Map.of("profile","TRUSTED_QA","imageId",qaManifest.imageId(),"proxyImageId",qaManifest.proxyImageId(),"sourceCommit",qaManifest.sourceCommit(),"policy",qaManifest.policy(),"capability",qaManifest.capability(),"runtimeAttempts",2,"maxWallSeconds",600,"toolVersion","k6/2.4.0;toxiproxy/2.13.0;jacoco/0.8.16;pitest/1.31.1;otel/1.49.0");
             db.update("update scans set configuration=configuration || ?::jsonb where id=?",json.writeValueAsString(frozen),id);
         }catch(com.fasterxml.jackson.core.JsonProcessingException invalid){throw new IllegalStateException(invalid);}
+        try{db.update("update scans set configuration=configuration || ?::jsonb where id=?",json.writeValueAsString(parsers.configuration()),id);}
+        catch(IllegalStateException unavailable){throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE);}
+        catch(com.fasterxml.jackson.core.JsonProcessingException invalid){throw new IllegalStateException(invalid);}
         db.update("update scans set configuration_fingerprint=encode(sha256(convert_to(configuration::text,'UTF8')),'hex') where id=?",id);
         db.update("insert into scan_events(tenant_id,scan_id,status) values (?,?,'QUEUED')",user.tenant,id);
         return scan(user,id);
@@ -117,7 +120,7 @@ class ScanController {
         return Map.of("scan",scan(user,id),"findings",findings(user,id,100,null),"files",files(user,id,100,null),"counts",counts,
             "runtimeAttempts",decodeEvidence(db.queryForList("select attempt,observation::text as evidence from runtime_attempts where tenant_id=? and scan_id=? order by attempt",user.tenant,id)),
             "artifacts",db.queryForList("select id,mime,content_hash,octet_length(data) as bytes from evidence_artifacts where tenant_id=? and scan_id=? order by id limit 100",user.tenant,id),
-            "limitations",List.of("Static support limited to two literal-rule families","Runtime applies only when actual trusted fixture observations are present","Agent plan evidence is separate from verified findings","First 100 files/findings; use cursor endpoints for remaining rows"));
+            "coverage",coverage(user,id),"limitations",List.of("Static support limited to documented literal-rule families; optional JS/TS/Python parser prerequisites apply","Runtime applies only when actual trusted fixture observations are present","Agent plan evidence is separate from verified findings","First 100 files/findings; use cursor endpoints for remaining rows"));
     }
     @GetMapping(value="/scans/{id}/export",params="format=markdown",produces="text/markdown")
     ResponseEntity<String> markdown(@AuthenticationPrincipal Security.Identity user,@PathVariable UUID id) {
@@ -130,11 +133,12 @@ class ScanController {
     @GetMapping("/scans/{id}/coverage") Map<String,Object> coverage(@AuthenticationPrincipal Security.Identity user,@PathVariable UUID id) {
         scan(user,id);
         var measured=decodeEvidence(db.queryForList("select attempt,(observation->'observation')::text as evidence,observation->>'rawArtifactId' as artifact_id,observation->>'rawArtifactHash' as artifact_hash from runtime_attempts where tenant_id=? and scan_id=? and attempt in ('QA_1','QA_2') and observation->'observation'->'coverage' is not null order by attempt",user.tenant,id));
+        var indexing=decodeEvidence(db.queryForList("select base_scan_id,analyzed_files,reused_files,persisted_files,total_files,completed,metrics::text as evidence from scan_index_state where tenant_id=? and scan_id=?",user.tenant,id));
         return Map.of("staticFiles",db.queryForMap("select count(*) as discovered,count(*) filter(where evidence->>'status'='PARSED') as parsed,count(*) filter(where evidence->>'status' in ('PARSE_FAILED','INVALID_UTF8')) as parse_failed,count(*) filter(where evidence->>'status' in ('UNSUPPORTED_LANGUAGE','UNSUPPORTED_GIT_MODE')) as unsupported from scan_files where tenant_id=? and scan_id=?",user.tenant,id),
             "runtimeCoverage",Map.of("instrumentedLineBranchStatus",measured.isEmpty()?"NOT_RUN":"OBSERVED","reason",measured.isEmpty()?"No completed instrumented attempt":"JaCoCo counters for the explicitly listed QA fixture classes only","attempts",db.queryForObject("select count(*) from runtime_attempts where tenant_id=? and scan_id=?",Integer.class,user.tenant,id),
                 "knownPlannedAttempts",db.queryForObject("select coalesce((configuration->>'runtimeAttempts')::int,0) from scans where tenant_id=? and id=?",Integer.class,user.tenant,id),
                 "attemptKinds",db.queryForList("select attempt,case when observation->>'status'='TOOL_ERROR' then 'TOOL_ERROR' else 'OBSERVED' end as status from runtime_attempts where tenant_id=? and scan_id=? order by attempt",user.tenant,id),
-                "applicableContract","Only the selected pinned fixture contracts and reported DOM rules; no universal behavioral coverage"),"qaMeasurements",measured,"scope","Static inventory and explicit attempts; instrumented counters apply only to named classes in QA measurements");
+                "applicableContract","Only the selected pinned fixture contracts and reported DOM rules; no universal behavioral coverage"),"qaMeasurements",measured,"indexing",indexing,"scope","Static inventory and explicit attempts; instrumented counters apply only to named classes in QA measurements");
     }
     @GetMapping("/scans/{id}/runtime-regression") Map<String,Object> regression(@AuthenticationPrincipal Security.Identity user,@PathVariable UUID id) {
         scan(user,id);var rows=decodeEvidence(db.queryForList("select id,plan::text as evidence,plan_hash from runtime_regressions where tenant_id=? and scan_id=?",user.tenant,id));
@@ -149,7 +153,9 @@ class ScanController {
             Map.of("id","agent.plan.v1","status","CONDITIONAL","reason","Requires explicit external-source consent, configured free provider quota and matching evidence; execution additionally requires Temporal"),
             Map.of("id","booking.quantity.v1","status",runtime.available()?"CONDITIONAL":"UNAVAILABLE","reason","Only the bundled pinned image, explicit TRUSTED_FIXTURE grant and enabled local Docker worker; no arbitrary target runtime"),
             Map.of("id","booking.web.v1","status",runtime.webAvailable()?"CONDITIONAL":"UNAVAILABLE","reason","Explicit TRUSTED_WEB grant and pinned owned browser/schema/advisory images only; generic live URLs remain unsupported"),
-            Map.of("id","booking.qa.v1","status",qa.available()?"CONDITIONAL":"UNAVAILABLE","reason","Explicit TRUSTED_QA grant, pinned owned fixture/proxy and bounded private Docker network only; no production load"));
+            Map.of("id","booking.qa.v1","status",qa.available()?"CONDITIONAL":"UNAVAILABLE","reason","Explicit TRUSTED_QA grant, pinned owned fixture/proxy and bounded private Docker network only; no production load"),
+            Map.of("id","source.multilanguage.v1","status",parsers.available()?"CONDITIONAL":"UNAVAILABLE","reason","Pinned network-disabled Babel/Python tool required; declarations/imports plus narrow literal arithmetic rules only"),
+            Map.of("id","source.incremental.v1","status","CONDITIONAL","reason","Same-tenant/project versioned blob reuse, 200-file durable batches, 50k file and 64 MiB chunk budgets; resolved-import impact is bounded"));
     }
     private void project(Security.Identity user,UUID id) {if(db.queryForObject("select count(*) from projects where tenant_id=? and id=?",Integer.class,user.tenant,id)!=1)throw new ResponseStatusException(HttpStatus.NOT_FOUND);}
     private List<Map<String,Object>> decodeEvidence(List<Map<String,Object>> rows) {

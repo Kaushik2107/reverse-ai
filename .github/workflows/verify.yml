@@ -18,10 +18,16 @@ jobs:
           --health-interval 5s --health-timeout 5s --health-retries 10
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - name: Download pinned Java 23 archive
+        run: |
+          curl --fail --location --retry 3 --output "$RUNNER_TEMP/jdk23.tar.gz" https://github.com/adoptium/temurin23-binaries/releases/download/jdk-23.0.2%2B7/OpenJDK23U-jdk_x64_linux_hotspot_23.0.2_7.tar.gz
+          echo "870ac8c05c6fe563e7a3878a47d0234b83c050e83651d2c47e8b822ec74512dd  $RUNNER_TEMP/jdk23.tar.gz" | sha256sum --check
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
         with:
-          distribution: temurin
-          java-version: '23'
+          distribution: jdkfile
+          java-version: '23.0.2'
+          architecture: x64
+          jdk-file: ${{ runner.temp }}/jdk23.tar.gz
       - run: sh mvnw --batch-mode clean verify
         env:
           DB_URL: jdbc:postgresql://localhost:5432/reverse_ai_test

@@ -27,7 +27,7 @@ class RetrievalController {
     @GetMapping("/graph") Map<String,Object> graph(@AuthenticationPrincipal Security.Identity user,@PathVariable UUID id,@RequestParam(defaultValue="100") int limit) {
         authorize(user,id);if(limit<1 || limit>200)throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
         return Map.of("nodes",db.queryForList("select id,kind,label,path,start_line from code_graph_nodes where tenant_id=? and scan_id=? order by id limit ?",user.tenant,id,limit),
-            "edges",db.queryForList("select source_id,target_id,kind from code_graph_edges where tenant_id=? and scan_id=? order by source_id,target_id limit ?",user.tenant,id,limit),"resolution","STATIC_DECLARATIONS_ONLY","limit",limit);
+            "edges",db.queryForList("select source_id,target_id,kind from code_graph_edges where tenant_id=? and scan_id=? order by source_id,target_id limit ?",user.tenant,id,limit),"resolution","STATIC_DECLARATIONS_AND_UNIQUE_SOURCE_IMPORTS_ONLY","limit",limit);
     }
     private void authorize(Security.Identity user,UUID id){if(db.queryForObject("select count(*) from scans where tenant_id=? and id=?",Integer.class,user.tenant,id)!=1)throw new ResponseStatusException(HttpStatus.NOT_FOUND);}
 }

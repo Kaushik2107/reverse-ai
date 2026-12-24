@@ -1,0 +1,146 @@
+{
+  "scope": "OWNED_LANGUAGE_FIXTURE_ONLY",
+  "scans": [
+    {
+      "scan_id": "a2447c37-6e3a-4732-99c7-6f79bbbb5ccb",
+      "status": "COMPLETED",
+      "commit_sha": "bce5cb8b42ea67898279dcb6e36edad6637df70d",
+      "manifest_hash": "80c733f84cee50269bb1273f75dc919923266d5bdb96f64098baacac27678c30",
+      "configuration_fingerprint": "a7d50dffd0f1b32c0221425dd08c4c43af572238d593e8192c16c733a46d303f",
+      "analyzed_files": 8,
+      "reused_files": 0,
+      "persisted_files": 8,
+      "total_files": 8,
+      "completed": true,
+      "metrics": {
+        "added": {
+          "count": 8,
+          "paths": [
+            ".reverse-owned-fixture",
+            "charge.ts",
+            "clean.js",
+            "clean.py",
+            "clean.ts",
+            "helper.ts",
+            "quantity.js",
+            "service.py"
+          ],
+          "truncated": false
+        },
+        "changed": {
+          "count": 0,
+          "paths": [],
+          "truncated": false
+        },
+        "deleted": {
+          "count": 0,
+          "paths": [],
+          "truncated": false
+        },
+        "affected": {
+          "count": 8,
+          "paths": [
+            ".reverse-owned-fixture",
+            "charge.ts",
+            "clean.js",
+            "clean.py",
+            "clean.ts",
+            "helper.ts",
+            "quantity.js",
+            "service.py"
+          ],
+          "truncated": false
+        },
+        "milliseconds": 931,
+        "peakHeapBytes": 138213880,
+        "dependencyScope": "Unique resolved explicit imports only; aliases, wildcard/dynamic imports and Python relative imports remain unresolved",
+        "baseScanAvailable": false
+      },
+      "findings": [
+        {
+          "path": "charge.ts",
+          "rule": "JS_BIGINT_ZERO_DIVISOR",
+          "status": "VERIFIED",
+          "method": "STATIC"
+        },
+        {
+          "path": "quantity.js",
+          "rule": "JS_BIGINT_ZERO_DIVISOR",
+          "status": "VERIFIED",
+          "method": "STATIC"
+        },
+        {
+          "path": "service.py",
+          "rule": "PYTHON_LITERAL_ZERO_DIVISOR",
+          "status": "VERIFIED",
+          "method": "STATIC"
+        }
+      ]
+    },
+    {
+      "scan_id": "72f97570-0b6a-44cb-973d-d2aa5b5b8b5b",
+      "status": "COMPLETED",
+      "commit_sha": "5a6e0068c9429e19313b94f1509707dc069699f5",
+      "manifest_hash": "e52dfd3fb261b0e9ceac4e121d54460445d0d04d57fe5f0275f69c566722d5a4",
+      "configuration_fingerprint": "a7d50dffd0f1b32c0221425dd08c4c43af572238d593e8192c16c733a46d303f",
+      "analyzed_files": 1,
+      "reused_files": 6,
+      "persisted_files": 7,
+      "total_files": 7,
+      "completed": true,
+      "metrics": {
+        "added": {
+          "count": 1,
+          "paths": [
+            "renamed.js"
+          ],
+          "truncated": false
+        },
+        "changed": {
+          "count": 1,
+          "paths": [
+            "helper.ts"
+          ],
+          "truncated": false
+        },
+        "deleted": {
+          "count": 2,
+          "paths": [
+            "quantity.js",
+            "service.py"
+          ],
+          "truncated": false
+        },
+        "affected": {
+          "count": 5,
+          "paths": [
+            "charge.ts",
+            "helper.ts",
+            "quantity.js",
+            "renamed.js",
+            "service.py"
+          ],
+          "truncated": false
+        },
+        "milliseconds": 715,
+        "peakHeapBytes": 138213880,
+        "dependencyScope": "Unique resolved explicit imports only; aliases, wildcard/dynamic imports and Python relative imports remain unresolved",
+        "baseScanAvailable": true
+      },
+      "findings": [
+        {
+          "path": "charge.ts",
+          "rule": "JS_BIGINT_ZERO_DIVISOR",
+          "status": "VERIFIED",
+          "method": "STATIC"
+        },
+        {
+          "path": "renamed.js",
+          "rule": "JS_BIGINT_ZERO_DIVISOR",
+          "status": "VERIFIED",
+          "method": "STATIC"
+        }
+      ]
+    }
+  ]
+}
