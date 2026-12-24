@@ -19,6 +19,8 @@ class PinnedSourceReaderTest {
             assertEquals(commit,result.commit()); assertEquals(2,result.files().size());
             var java=result.files().stream().filter(f->f.path().equals("Example.java")).findFirst().orElseThrow();
             assertEquals("PARSED",java.status()); assertTrue(java.symbols().stream().anyMatch(s->s.name().equals("value()") && s.startLine()==2));
+            assertEquals(1,java.chunks().size());
+            assertTrue(java.chunks().get(0).text().contains("return 1"));
             assertEquals(result,reader.inspect(directory.resolve(".git"),commit,new PinnedSourceReader.Limits(10,10000,10000),()->false));
             assertThrows(java.io.IOException.class,()->reader.inspect(directory.resolve(".git"),commit,new PinnedSourceReader.Limits(1,10000,10000),()->false));
             assertThrows(CancellationException.class,()->reader.inspect(directory.resolve(".git"),commit,new PinnedSourceReader.Limits(10,10000,10000),()->true));

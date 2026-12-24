@@ -8,3 +8,5 @@ var/
 .tools/
 *.log
 *.tsbuildinfo
+**/test-results/
+**/playwright-report/

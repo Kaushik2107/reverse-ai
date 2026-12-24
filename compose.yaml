@@ -1,19 +1,58 @@
 services:
+  embeddings:
+    image: ollama/ollama@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931
+    profiles: [intelligence]
+    command: [serve]
+    user: "10001:10001"
+    environment:
+      HOME: /home/ollama
+      OLLAMA_HOST: 0.0.0.0:11434
+      OLLAMA_NUM_PARALLEL: "1"
+      OLLAMA_MAX_LOADED_MODELS: "1"
+      OLLAMA_MAX_QUEUE: "4"
+      OLLAMA_KEEP_ALIVE: 5m
+    ports: ["127.0.0.1:11434:11434"]
+    mem_limit: 3g
+    cpus: 2
+    pids_limit: 256
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs: ["/tmp:rw,nosuid,nodev,size=128m,uid=10001,gid=10001"]
+    networks: [model-private]
+    volumes: [bge-models:/home/ollama/.ollama]
+  temporal:
+    image: temporalio/temporal@sha256:6a61f3ebaed5f315cec908d140fc2837d2f81ff8bacd006cbbcb9ad7285ed1fa
+    profiles: [dev-lite]
+    command: [server, start-dev, --ip, 0.0.0.0, --db-filename, /data/temporal.db]
+    ports: ["127.0.0.1:7233:7233", "127.0.0.1:8233:8233"]
+    mem_limit: 512m
+    cpus: 1
+    volumes: [temporal-data:/data]
   postgres:
-    image: postgres:17.7-alpine@sha256:bb377b7239d2774ac8cc76f481596ce96c5a6b5e9d141f6d0a0ee371a6e7c0f2
+    image: pgvector/pgvector@sha256:5b07d56d9dff59b4dcfa6bb385f1870c9c4a2f30389bab4444e8d361e0739061
     profiles: [dev-lite]
     environment:
       POSTGRES_USER: reverse_ai
       POSTGRES_DB: reverse_ai
       POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in private .env}
     ports: ["127.0.0.1:5432:5432"]
-    mem_limit: 384m
+    mem_limit: 512m
     cpus: 1
-    volumes: [postgres-data:/var/lib/postgresql/data]
+    volumes: [postgres-vector-data:/var/lib/postgresql/data]
     healthcheck:
       test: [CMD-SHELL, "pg_isready -U reverse_ai -d reverse_ai"]
       interval: 5s
       timeout: 3s
       retries: 10
 volumes:
+  bge-models:
+    name: reverse-ai-bge-models
+    labels:
+      ai.reverse.project: reverse-ai
   postgres-data:
+  postgres-vector-data:
+  temporal-data:
+networks:
+  model-private:
+    internal: true

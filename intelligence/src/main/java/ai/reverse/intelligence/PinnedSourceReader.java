@@ -20,7 +20,8 @@ public final class PinnedSourceReader {
         public Limits { if(files<1 || totalBytes<1 || fileBytes<1) throw new IllegalArgumentException("Positive limits required"); }
     }
     public record Symbol(String name, String kind, int startLine, int endLine) {}
-    public record FileEvidence(String path, String sha256, long bytes, String status, List<Symbol> symbols) {}
+    public record Chunk(String symbol,int startLine,int endLine,String text,boolean truncated) {}
+    public record FileEvidence(String path, String sha256, String gitObjectId,long bytes, String status, List<Symbol> symbols, List<JavaStaticAnalyzer.Issue> issues,List<Chunk> chunks) {}
     public record Snapshot(String commit, String manifestHash, List<FileEvidence> files) {}
 
     public Snapshot inspect(Path approvedGitDirectory, String commit, Limits limits, BooleanSupplier cancelled) throws IOException {
@@ -38,7 +39,7 @@ public final class PinnedSourceReader {
                 if(path.startsWith("/") || path.contains("\\") || Arrays.asList(path.split("/")).contains("..")) throw new IOException("UNSAFE_PATH");
                 FileMode mode = tree.getFileMode(0);
                 if(!mode.equals(FileMode.REGULAR_FILE) && !mode.equals(FileMode.EXECUTABLE_FILE)) {
-                    files.add(new FileEvidence(path, tree.getObjectId(0).name(), 0,"UNSUPPORTED_GIT_MODE",List.of())); continue;
+                    files.add(new FileEvidence(path, null,tree.getObjectId(0).name(), 0,"UNSUPPORTED_GIT_MODE",List.of(),List.of(),List.of())); continue;
                 }
                 ObjectLoader object = repo.open(tree.getObjectId(0),Constants.OBJ_BLOB);
                 long size = object.getSize();
@@ -46,6 +47,8 @@ public final class PinnedSourceReader {
                 bytes += size;
                 byte[] content = object.getBytes(limits.fileBytes());
                 var symbols = new ArrayList<Symbol>();
+                var issues = new ArrayList<JavaStaticAnalyzer.Issue>();
+                var chunks = new ArrayList<Chunk>();
                 String status = "UNSUPPORTED_LANGUAGE";
                 if(path.endsWith(".java")) {
                     try {
@@ -53,20 +56,38 @@ public final class PinnedSourceReader {
                         var result = parser.parse(source);
                         status = result.isSuccessful() ? "PARSED" : "PARSE_FAILED";
                         if(result.isSuccessful()) result.getResult().ifPresent(unit -> {
+                            issues.addAll(new JavaStaticAnalyzer().analyze(unit));
                             unit.findAll(TypeDeclaration.class).forEach(node -> node.getRange().ifPresent(r -> symbols.add(new Symbol(node.getNameAsString(),"TYPE",r.begin.line,r.end.line))));
                             unit.findAll(CallableDeclaration.class).forEach(node -> node.getRange().ifPresent(r -> symbols.add(new Symbol(node.getSignature().asString(),"CALLABLE",r.begin.line,r.end.line))));
+                            String masked=maskLiteralsAndComments(source);
+                            String[] lines=masked.split("\\R",-1);
+                            int remaining=131072;
+                            for(var symbol:symbols) {
+                                if(!symbol.kind().equals("CALLABLE") || chunks.size()>=256 || remaining<=0) continue;
+                                String text=String.join("\n",Arrays.copyOfRange(lines,symbol.startLine()-1,Math.min(symbol.endLine(),lines.length)));
+                                int cap=Math.min(16384,remaining);
+                                chunks.add(new Chunk(symbol.name(),symbol.startLine(),symbol.endLine(),text.substring(0,Math.min(text.length(),cap)),text.length()>cap));
+                                remaining-=Math.min(text.length(),cap);
+                            }
                         });
                     } catch(CharacterCodingException e) { status="INVALID_UTF8"; }
                 }
-                files.add(new FileEvidence(path,hash(content),size,status,List.copyOf(symbols)));
+                files.add(new FileEvidence(path,hash(content),tree.getObjectId(0).name(),size,status,List.copyOf(symbols),List.copyOf(issues),List.copyOf(chunks)));
             }
         }
         StringBuilder manifest = new StringBuilder();
-        files.forEach(f -> manifest.append(f.path()).append('\0').append(f.sha256()).append('\0').append(f.bytes()).append('\0').append(f.status()).append('\n'));
+        files.forEach(f -> manifest.append(f.path()).append('\0').append(f.gitObjectId()).append('\0').append(f.sha256()).append('\0').append(f.bytes()).append('\0').append(f.status()).append('\n'));
         return new Snapshot(commit,hash(manifest.toString().getBytes(StandardCharsets.UTF_8)),List.copyOf(files));
     }
     private static String hash(byte[] content) {
         try { return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(content)); }
         catch(NoSuchAlgorithmException e) { throw new IllegalStateException(e); }
+    }
+    private static String maskLiteralsAndComments(String source) {
+        var matcher=java.util.regex.Pattern.compile("(?s)\"\"\".*?\"\"\"|\"(?:\\\\.|[^\"\\\\])*\"|//[^\\r\\n]*|/\\*.*?\\*/").matcher(source);
+        var text=new StringBuilder(source);
+        while(matcher.find()) for(int i=matcher.start();i<matcher.end();i++)
+            if(text.charAt(i)!='\n' && text.charAt(i)!='\r') text.setCharAt(i,' ');
+        return text.toString();
     }
 }

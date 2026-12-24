@@ -1,0 +1,14 @@
+[
+  {"query":"decrease available cinema seats after a reservation","path":"SeatReservation.java","method":"reserveSeats","body":"int reserveSeats(int availableSeats, int requestedSeats) { return availableSeats - requestedSeats; }"},
+  {"query":"calculate a refund amount after a cancellation fee","path":"RefundCalculation.java","method":"calculateRefund","body":"int calculateRefund(int paidAmount, int cancellationFee) { return paidAmount - cancellationFee; }"},
+  {"query":"compute sales tax on a purchase subtotal","path":"SalesTax.java","method":"calculateSalesTax","body":"int calculateSalesTax(int subtotal, int taxPercent) { return subtotal * taxPercent / 100; }"},
+  {"query":"increase warehouse stock when a delivery arrives","path":"StockDelivery.java","method":"receiveInventoryDelivery","body":"int receiveInventoryDelivery(int warehouseStock, int deliveredQuantity) { return warehouseStock + deliveredQuantity; }"},
+  {"query":"calculate the final invoice total from product prices","path":"InvoiceTotal.java","method":"calculateInvoiceTotal","body":"int calculateInvoiceTotal(int unitPrice, int productQuantity) { return unitPrice * productQuantity; }"},
+  {"query":"check whether a customer is old enough for an age restriction","path":"AgeRestriction.java","method":"meetsMinimumAge","body":"boolean meetsMinimumAge(int customerAge, int requiredAge) { return customerAge >= requiredAge; }"},
+  {"query":"reject a payment when the account balance is insufficient","path":"PaymentAuthorization.java","method":"canAuthorizePayment","body":"boolean canAuthorizePayment(int accountBalance, int paymentAmount) { return accountBalance >= paymentAmount; }"},
+  {"query":"convert a duration expressed in minutes to seconds","path":"DurationConversion.java","method":"convertMinutesToSeconds","body":"int convertMinutesToSeconds(int durationMinutes) { return durationMinutes * 60; }"},
+  {"query":"calculate a percentage discount from the original price","path":"DiscountAmount.java","method":"calculateDiscountAmount","body":"int calculateDiscountAmount(int originalPrice, int discountPercent) { return originalPrice * discountPercent / 100; }"},
+  {"query":"test whether an authentication token has expired","path":"TokenExpiry.java","method":"isAuthenticationTokenExpired","body":"boolean isAuthenticationTokenExpired(long currentTime, long tokenExpiryTime) { return currentTime >= tokenExpiryTime; }"},
+  {"query":"sum the lengths of three shipment parcels","path":"ShipmentLength.java","method":"sumParcelLengths","body":"int sumParcelLengths(int firstParcelLength, int secondParcelLength, int thirdParcelLength) { return firstParcelLength + secondParcelLength + thirdParcelLength; }"},
+  {"query":"compute remaining request quota after consumption","path":"RequestQuota.java","method":"remainingRequestQuota","body":"int remainingRequestQuota(int requestLimit, int consumedRequests) { return requestLimit - consumedRequests; }"}
+]

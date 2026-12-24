@@ -1,3 +1,4 @@
+import Console from './console';
 export const dynamic = 'force-dynamic';
 async function readiness(): Promise<string> {
   try {
@@ -9,5 +10,5 @@ async function readiness(): Promise<string> {
 }
 export default async function Page() {
   const state = await readiness();
-  return <main><p>ReVerse AI / Foundation</p><h1>Software intelligence, grounded in evidence.</h1><p role="status">{state}</p><section aria-labelledby="support"><h2 id="support">Implementation status</h2><p>Foundation under verification. Repository scanning, RAG, runtime testing and findings are not available yet.</p><p>No scan has been executed. No findings or coverage are claimed.</p></section></main>;
+  return <main><p>ReVerse AI / Static analysis</p><h1>Software intelligence, grounded in evidence.</h1><p role="status">{state}</p><Console/></main>;
 }
