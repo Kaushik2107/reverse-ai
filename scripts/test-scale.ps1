@@ -1,3 +1,4 @@
+param([string]$Report='benchmarks/results/scale-2026-12-25.json')
 $ErrorActionPreference='Stop'
 $repoRoot=Split-Path $PSScriptRoot -Parent
 Push-Location $repoRoot
@@ -9,6 +10,6 @@ try{
         if($LASTEXITCODE -ne 0){throw "$size-file acceptance failed; inspect .tools/m6-scale-$size.log"}
         Write-Host "Actual $size-file index gate passed"
     }
-    python benchmarks/eval/summarize_scale.py
+    python benchmarks/eval/summarize_scale.py --output $Report
     if($LASTEXITCODE -ne 0){throw 'Scale summary failed'}
 }finally{Pop-Location}

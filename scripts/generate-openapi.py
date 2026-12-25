@@ -12,7 +12,7 @@ def operation(path, method, description, status="200", schema=None, body=None, p
     if schema is not None:
         response["content"] = {"application/json": {"schema": schema}}
     result = {"description": description, "responses": {status: response, "default": error}}
-    params = [{"in": "path", "name": name, "required": True, "schema": uuid} for name in ("project", "id", "plan", "finding", "scan", "artifact") if "{" + name + "}" in path]
+    params = [{"in": "path", "name": name, "required": True, "schema": uuid} for name in ("project", "id", "plan", "finding", "scan", "artifact", "grant", "job") if "{" + name + "}" in path]
     params += list(parameters)
     if method == "post":
         params.append({"in": "header", "name": "X-CSRF-TOKEN", "required": True, "schema": {"type": "string"}, "description": "Obtain from /session; preserve its JSESSIONID cookie"})
@@ -43,6 +43,12 @@ operation("/projects", "post", "Admin creates a fixture project with local-only 
 operation("/projects/{project}", "get", "Tenant-scoped project detail; unauthorized resource hidden as 404", schema=ref("Project"))
 operation("/projects/{project}/scope-grants", "post", "Admin authorizes only a synthetic fixture under the operator-approved root; no arbitrary URL or host path", "201", generic, obj({"fixture": {"type": "string", "pattern": "^[A-Za-z0-9_-]{1,100}$"}, "commit": {"type": "string", "pattern": "^[0-9a-f]{40}$"}, "executionProfile": {"type": "string", "enum": ["STATIC_ONLY", "TRUSTED_FIXTURE", "TRUSTED_WEB", "TRUSTED_QA"]}}, ("fixture", "commit")))
 operation("/projects/{project}/scans", "post", "Persist idempotent static or explicitly approved bundled trusted-fixture scan; Temporal required", "202", ref("Scan"), obj({"scopeGrantId": uuid, "profile": {"type": "string", "enum": ["STATIC_ONLY", "TRUSTED_FIXTURE", "TRUSTED_WEB", "TRUSTED_QA"]}}, ("scopeGrantId",)), [key])
+operation("/projects/{project}/scans", "get", "Tenant/project-scoped newest-first scan history; final UUID is next cursor", schema={"type":"array","items":ref("Scan")}, parameters=[query("limit",{"type":"integer","minimum":1,"maximum":100}),query("cursor",uuid)])
+operation("/projects/{project}/scope-grants/{grant}/revoke", "post", "Admin revokes this grant and durably requests cancellation of its active scans", schema=generic)
+operation("/operations", "get", "Admin reads own-tenant limits, dispatch/retention state and explicit blocked hardened-execution gate", schema=generic)
+operation("/audit", "get", "Admin reads bounded application audit metadata for their tenant; not a tamper-proof external log", schema={"type":"array","items":generic}, parameters=[query("after",{"type":"integer","format":"int64","minimum":0}),query("limit",{"type":"integer","minimum":1,"maximum":100})])
+operation("/scans/{scan}/retention", "post", "Admin explicitly purges terminal derived scan data; active investigations rejected; physical storage/workflow history cleanup remains PENDING until verified", "202", generic)
+operation("/retention/{job}", "get", "Admin reads own-tenant durable purge status; incomplete cleanup is not reported complete", schema=generic)
 operation("/projects/{project}/capabilities", "get", "Truthful conditional/unavailable capability manifest", schema={"type": "array", "items": generic})
 operation("/scans/{id}", "get", "Actual persisted phase and configuration fingerprint", schema=ref("Scan"))
 operation("/scans/{id}/cancel", "post", "Persist cancellation and signal workflow; terminal results immutable", schema=ref("Scan"), parameters=[key])

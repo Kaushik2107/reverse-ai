@@ -32,9 +32,9 @@ Backend: `./scripts/maven.ps1 verify` with disposable DB settings. Tests use a r
 
 Browser: `npx playwright install chromium`, then `npx playwright test` in frontend, with private APP_BOOTSTRAP_USERNAME/PASSWORD and FIXTURE_COMMIT exported. The test expects an approved booking fixture with Arithmetic.java containing an integral literal zero divisor. Ground truth exists only in the evaluator. Artifacts and browser reports are ignored. The browser flow uses the real backend, database and Temporal service.
 
-V1–V3 migrations are append-only. Back up retained databases before upgrades; recover by forward correction migrations or tested backup restore. Never enable Flyway clean or delete volumes casually. `docker compose down` stops infrastructure and retains named volumes.
+V1–V20 migrations are append-only. Back up retained databases before upgrades; recover by forward correction migrations or tested backup restore. Never enable Flyway clean or delete volumes casually. `docker compose down` stops infrastructure and retains named volumes.
 
-M2–M5 are not yet delivered. See IMPLEMENTATION_STATUS.md for exact evidence, gates and limitations.
+M0–M6 have verified scoped implementations; the later sections describe their optional setup. M7 local lifecycle controls and external release gates are tracked in IMPLEMENTATION_STATUS.md. General customer-code execution and enterprise deployment remain blocked by the prerequisites described there.
 
 ## Local embeddings and retrieval gate
 
@@ -93,3 +93,17 @@ Explicit real-parser integration test: `./scripts/maven.ps1 -pl control-api -am 
 `./scripts/test-scale.ps1` runs real 1k/10k/50k full, incremental and fresh-reindex benchmarks on the disposable test DB. It overwrites synthetic test records, never customer databases; tests enforce that database name. Generated Git objects contain benign source and never require a host checkout/build. Reports measure actual wall time, throughput, JVM heap, process high-water RSS and allocated test-DB bytes, with exact evidence/manifest equality. The five-second fixture performance objectives and the indexing benchmark measure different workloads; do not combine them into one enterprise SLO claim.
 
 For browser acceptance, export private operator credentials plus `LANGUAGE_INITIAL_COMMIT` and `LANGUAGE_INCREMENTAL_COMMIT` from the fixture manifest, then run `npx playwright test --config playwright.runtime.config.ts language-scan.spec.ts`. To run all owned runtime UI tests, also set `RUNTIME_FIXTURE_COMMIT` and `QA_FIXTURE_COMMIT`, and omit the test filename. Default Playwright config runs the ordinary static UI test using `FIXTURE_COMMIT`.
+
+## Local operations, storage and retention (M7)
+
+Load scan history retrieves persisted scans for the selected project. Operations/release-gate and audit views require a tenant administrator. The default local policy permits two active admissions and one hundred retained scans per tenant; reaching a limit returns 429. Explicitly purge terminal evidence to free retained slots. Fixed worker/global limits also apply; models cannot raise them. A deadline or revoked grant requests cancellation and cleanup rather than fabricated success.
+
+Artifacts default to DATABASE mode. To opt into the tested local filesystem adapter, configure private `APP_ARTIFACTS_MODE=FILESYSTEM` and `APP_ARTIFACTS_ROOT=D:/reverse-ai/var/artifacts` before starting the backend. Keep that absolute root identity stable. The application journals writes, rejects link/junction traversal and checks bytes against their stored hashes. Do not point this directory at target repositories or a shared/unreviewed volume. A changed/missing historical root produces pending/error state; restore it before retrying cleanup. No external S3/provider integration is claimed.
+
+Purge derived scan evidence is an explicit administrative action after a scan becomes terminal. It removes derived database/cache/artifact references and schedules filesystem/closed-workflow-history deletion; active investigations block the request. Refresh purge status until COMPLETED. PENDING plus an error code means cleanup is unfinished. The original source repository is outside the purge operation. Logical deletion does not remove existing backup copies or establish secure physical erasure. Delayed retries of a purged admission key return 410 instead of starting another scan.
+
+`./scripts/test-database-recovery.ps1` requires the disposable `reverse_ai_test` database, creates a unique owned restore database, runs real pg_dump/pg_restore, compares counts/probe, preserves an ignored synthetic dump in var/backups, and drops only that new restore DB. It is not a command to run against customer data or an off-host DR certification. Back up filesystem artifact bytes and their root identity/journal consistently as a separate deployment concern.
+
+The actual browser lifecycle test is `npx playwright test --config playwright.runtime.config.ts lifecycle.spec.ts` with the same private operator environment and `FIXTURE_COMMIT` as the static UI test. It uses genuine API responses, including a delayed read to verify logout isolation, and checks real history/revocation/audit/purge completion. `HttpBoundaryAcceptanceIT` explicitly checks a real unknown-length streamed HTTP body against the running local API; it is not included in offline/default tests.
+
+Before any enterprise deployment, satisfy [the release plan](M7_RELEASE_PLAN.md). This machine has no independently reviewed hardened worker. Arbitrary target builds/code and general active live testing stay disabled. The development Basic-auth/localhost, local filesystem and application-audit profiles are not substitutes for reviewed production identity, managed object storage, tamper-proof audit or isolation.

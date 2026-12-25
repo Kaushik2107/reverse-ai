@@ -39,7 +39,43 @@ class StaticScanTest extends FoundationTest {
     @Autowired WebActivities web;
     @Autowired SourceIndexService indexer;
     @Autowired SourceParsers parsers;
+    @Autowired TestWorkflowEnvironment environment;
     private final ObjectMapper mapper=new ObjectMapper();
+    @Test void lostStartAcknowledgementRecoversWithoutDuplicateExecution()throws Exception {
+        String fixture="outbox_"+UUID.randomUUID().toString().replace("-","");Path source=Files.createDirectories(ROOT.resolve(fixture));
+        try(var git=Git.init().setDirectory(source.toFile()).call()){
+            Files.writeString(source.resolve("A.java"),"class A {int value(){return 7/0;}}");git.add().addFilepattern(".").call();String commit=git.commit().setAuthor("Fixture","fixture@example.invalid").setMessage("Owned outbox fixture").call().name();
+            UUID id=start(fixture,commit,"outbox");var dispatcher=new ScanDispatch(db,4);dispatcher.reconcileIntents();assertEquals(id,dispatcher.claim());
+            var flow=client.newWorkflowStub(ScanWorkflow.class,WorkflowOptions.newBuilder().setWorkflowId("scan-"+id).setTaskQueue("reverse-ai-static-v1").build());
+            environment.getWorkerFactory().suspendPolling();
+            try{
+                WorkflowClient.start(flow::run,id.toString());
+                db.update("update scan_dispatch_outbox set lease_until=now()-interval '1 second' where scan_id=?",id);
+                new TemporalRuntime.Reconcile(client,db).starts();
+                assertEquals("SENT",db.queryForObject("select state from scan_dispatch_outbox where scan_id=?",String.class,id));
+            }finally{environment.getWorkerFactory().resumePolling();WorkflowStub.fromTyped(flow).getResult(30,TimeUnit.SECONDS,String.class);}
+            assertEquals("COMPLETED",WorkflowStub.fromTyped(flow).getResult(30,TimeUnit.SECONDS,String.class));
+            assertEquals(1,db.queryForObject("select count(*) from findings where scan_id=?",Integer.class,id));
+            assertEquals(2,db.queryForObject("select attempts from scan_dispatch_outbox where scan_id=?",Integer.class,id));
+            String run=WorkflowStub.fromTyped(flow).getExecution().getRunId();
+            db.update("update scan_dispatch_outbox set state='PENDING',next_attempt_at=now(),delivered_at=null where scan_id=?",id);
+            new TemporalRuntime.Reconcile(client,db).starts();assertEquals(1,db.queryForObject("select count(*) from findings where scan_id=?",Integer.class,id));
+            var described=client.getWorkflowServiceStubs().blockingStub().describeWorkflowExecution(io.temporal.api.workflowservice.v1.DescribeWorkflowExecutionRequest.newBuilder().setNamespace(client.getOptions().getNamespace()).setExecution(io.temporal.api.common.v1.WorkflowExecution.newBuilder().setWorkflowId("scan-"+id)).build());
+            assertEquals(run,described.getWorkflowExecutionInfo().getExecution().getRunId());
+        }
+    }
+    @Test void expiredQueuedDeadlineIsAuditedAndNeverReadsSource()throws Exception {
+        String fixture="deadline_"+UUID.randomUUID().toString().replace("-","");Path source=Files.createDirectories(ROOT.resolve(fixture));
+        try(var git=Git.init().setDirectory(source.toFile()).call()){
+            Files.writeString(source.resolve("A.java"),"class A {int value(){return 7/0;}}");git.add().addFilepattern(".").call();String commit=git.commit().setAuthor("Fixture","fixture@example.invalid").setMessage("Owned deadline fixture").call().name();
+            UUID id=start(fixture,commit,"deadline");db.update("update scans set deadline_at=now()-interval '1 second' where id=?",id);
+            new TemporalRuntime.Reconcile(client,db).starts();var flow=client.newWorkflowStub(ScanWorkflow.class,"scan-"+id);
+            assertEquals("CANCELLED",WorkflowStub.fromTyped(flow).getResult(30,TimeUnit.SECONDS,String.class));
+            assertEquals("DEADLINE_EXCEEDED",db.queryForObject("select error_code from scans where id=?",String.class,id));
+            assertEquals(0,db.queryForObject("select count(*) from scan_files where scan_id=?",Integer.class,id));
+            assertEquals(1,db.queryForObject("select count(*) from security_audit where resource_id=? and action='SCAN_DEADLINE'",Integer.class,id));
+        }
+    }
     @Test void actualTemporalStaticScanCleanControlAndIdempotentEvidence() throws Exception {
         String fixture="fixture_"+UUID.randomUUID().toString().replace("-","");
         Path source=Files.createDirectories(ROOT.resolve(fixture));

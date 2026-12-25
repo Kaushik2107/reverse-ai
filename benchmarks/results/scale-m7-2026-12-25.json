@@ -1,0 +1,362 @@
+{
+  "timestamp": "2026-12-25T13:45:15.003039+05:30",
+  "benchmarks": [
+    {
+      "targetExecution": false,
+      "java": "23.0.2",
+      "logicalProcessors": 16,
+      "peakProcessRssBytes": 331792384,
+      "maxHeapBytes": 536870912,
+      "files": 1000,
+      "rssScope": "Lifetime high-water RSS of this benchmark JVM; not an isolated per-run peak",
+      "runs": [
+        {
+          "commit": "a0b18dfcaa0152aaed118e447d41332d2ccbd27c",
+          "milliseconds": 1521,
+          "manifestHash": "3c756de10f2d3bbc7d2b5cbcd638d2a10eb2d43fdbb383014301f4d5ea0c52ff",
+          "analyzedFiles": 1000,
+          "filesPerSecond": 657.4621959237344,
+          "kind": "full",
+          "reusedFiles": 0,
+          "testDatabaseBytes": 431101619,
+          "indexMetrics": {
+            "added": {
+              "count": 1000,
+              "truncated": false
+            },
+            "changed": {
+              "count": 0,
+              "truncated": false
+            },
+            "deleted": {
+              "count": 0,
+              "truncated": false
+            },
+            "affected": {
+              "count": 1000,
+              "truncated": false
+            },
+            "milliseconds": 1398,
+            "peakHeapBytes": 106896336,
+            "dependencyScope": "Unique resolved explicit imports only; aliases, wildcard/dynamic imports and Python relative imports remain unresolved",
+            "baseScanAvailable": false
+          },
+          "scanId": "5f303ec8-7dfb-48bb-b6fb-1e12a28e8f59"
+        },
+        {
+          "commit": "37968b50f76608d886695d9bb80bab2bc6183b76",
+          "milliseconds": 667,
+          "manifestHash": "95a72080ee4ef253a812d759222a17b73fc999100281841f1952079527ef7c88",
+          "analyzedFiles": 11,
+          "filesPerSecond": 1499.2503748125937,
+          "kind": "incremental",
+          "reusedFiles": 989,
+          "testDatabaseBytes": 431109811,
+          "indexMetrics": {
+            "added": {
+              "count": 2,
+              "truncated": false
+            },
+            "changed": {
+              "count": 10,
+              "truncated": false
+            },
+            "deleted": {
+              "count": 2,
+              "truncated": false
+            },
+            "affected": {
+              "count": 18,
+              "truncated": false
+            },
+            "milliseconds": 530,
+            "peakHeapBytes": 106896336,
+            "dependencyScope": "Unique resolved explicit imports only; aliases, wildcard/dynamic imports and Python relative imports remain unresolved",
+            "baseScanAvailable": true
+          },
+          "scanId": "d1816c22-6618-4dd2-b1b4-220eb049610c"
+        },
+        {
+          "commit": "37968b50f76608d886695d9bb80bab2bc6183b76",
+          "milliseconds": 787,
+          "manifestHash": "95a72080ee4ef253a812d759222a17b73fc999100281841f1952079527ef7c88",
+          "analyzedFiles": 1000,
+          "filesPerSecond": 1270.6480304955528,
+          "kind": "fresh-reindex",
+          "reusedFiles": 0,
+          "testDatabaseBytes": 432133811,
+          "indexMetrics": {
+            "added": {
+              "count": 0,
+              "truncated": false
+            },
+            "changed": {
+              "count": 0,
+              "truncated": false
+            },
+            "deleted": {
+              "count": 0,
+              "truncated": false
+            },
+            "affected": {
+              "count": 0,
+              "truncated": false
+            },
+            "milliseconds": 705,
+            "peakHeapBytes": 106896336,
+            "dependencyScope": "Unique resolved explicit imports only; aliases, wildcard/dynamic imports and Python relative imports remain unresolved",
+            "baseScanAvailable": true
+          },
+          "scanId": "ac8f65de-bdaf-4a63-8f58-954f7d9ee4d7"
+        }
+      ],
+      "os": "Windows 11",
+      "analyzerClassHashes": {
+        "ai.reverse.api.SourceIndexService": "1982140ce2f13bb3f7cae06640c8167bfb8215323a0fbed8ac470dd30a2a7b67",
+        "ai.reverse.intelligence.PinnedSourceReader": "2f7afc3506b1b434beff0d40986bef98c3ecfa5e1c60a06875f7d8f5466dc0b8",
+        "ai.reverse.intelligence.SourceImpact": "3712cb861fe4b3844d05d0f7e75982475cb348e4fadb54d3f022f07226676463"
+      }
+    },
+    {
+      "maxHeapBytes": 536870912,
+      "peakProcessRssBytes": 380555264,
+      "logicalProcessors": 16,
+      "java": "23.0.2",
+      "targetExecution": false,
+      "os": "Windows 11",
+      "runs": [
+        {
+          "filesPerSecond": 1248.9072061945797,
+          "analyzedFiles": 10000,
+          "manifestHash": "cb920eecf799928307489ef73f92887467947dfb1d8eaafcf3d60c0dd1226e86",
+          "milliseconds": 8007,
+          "commit": "5ee628b7d5665d6de9ea66eb9b64786c6b4c7164",
+          "scanId": "b1524cf2-1a1c-48d8-bea1-14191d3af80c",
+          "indexMetrics": {
+            "added": {
+              "count": 10000,
+              "truncated": true
+            },
+            "changed": {
+              "count": 0,
+              "truncated": false
+            },
+            "deleted": {
+              "count": 0,
+              "truncated": false
+            },
+            "affected": {
+              "count": 10000,
+              "truncated": true
+            },
+            "milliseconds": 7142,
+            "peakHeapBytes": 126043824,
+            "dependencyScope": "Unique resolved explicit imports only; aliases, wildcard/dynamic imports and Python relative imports remain unresolved",
+            "baseScanAvailable": false
+          },
+          "testDatabaseBytes": 346109619,
+          "reusedFiles": 0,
+          "kind": "full"
+        },
+        {
+          "filesPerSecond": 2170.1388888888887,
+          "analyzedFiles": 101,
+          "manifestHash": "e42e88b0d61974926a001ab872a176d07258f85d9f79fe5d4302eb12d99c2c65",
+          "milliseconds": 4608,
+          "commit": "9e75cb616212834d1330701a91034bdbb1712294",
+          "scanId": "0f22b635-c7eb-4382-8605-99ace7ad0b10",
+          "indexMetrics": {
+            "added": {
+              "count": 2,
+              "truncated": false
+            },
+            "changed": {
+              "count": 100,
+              "truncated": false
+            },
+            "deleted": {
+              "count": 2,
+              "truncated": false
+            },
+            "affected": {
+              "count": 108,
+              "truncated": false
+            },
+            "milliseconds": 3780,
+            "peakHeapBytes": 140790592,
+            "dependencyScope": "Unique resolved explicit imports only; aliases, wildcard/dynamic imports and Python relative imports remain unresolved",
+            "baseScanAvailable": true
+          },
+          "testDatabaseBytes": 276436659,
+          "reusedFiles": 9899,
+          "kind": "incremental"
+        },
+        {
+          "filesPerSecond": 1681.5200941651253,
+          "analyzedFiles": 10000,
+          "manifestHash": "e42e88b0d61974926a001ab872a176d07258f85d9f79fe5d4302eb12d99c2c65",
+          "milliseconds": 5947,
+          "commit": "9e75cb616212834d1330701a91034bdbb1712294",
+          "scanId": "b3adae28-e07f-4d73-bdc8-429ebdf5f961",
+          "indexMetrics": {
+            "added": {
+              "count": 0,
+              "truncated": false
+            },
+            "changed": {
+              "count": 0,
+              "truncated": false
+            },
+            "deleted": {
+              "count": 0,
+              "truncated": false
+            },
+            "affected": {
+              "count": 0,
+              "truncated": false
+            },
+            "milliseconds": 5135,
+            "peakHeapBytes": 142887744,
+            "dependencyScope": "Unique resolved explicit imports only; aliases, wildcard/dynamic imports and Python relative imports remain unresolved",
+            "baseScanAvailable": true
+          },
+          "testDatabaseBytes": 303339187,
+          "reusedFiles": 0,
+          "kind": "fresh-reindex"
+        }
+      ],
+      "rssScope": "Lifetime high-water RSS of this benchmark JVM; not an isolated per-run peak",
+      "files": 10000,
+      "analyzerClassHashes": {
+        "ai.reverse.api.SourceIndexService": "1982140ce2f13bb3f7cae06640c8167bfb8215323a0fbed8ac470dd30a2a7b67",
+        "ai.reverse.intelligence.PinnedSourceReader": "2f7afc3506b1b434beff0d40986bef98c3ecfa5e1c60a06875f7d8f5466dc0b8",
+        "ai.reverse.intelligence.SourceImpact": "3712cb861fe4b3844d05d0f7e75982475cb348e4fadb54d3f022f07226676463"
+      }
+    },
+    {
+      "logicalProcessors": 16,
+      "peakProcessRssBytes": 569851904,
+      "maxHeapBytes": 536870912,
+      "files": 50000,
+      "rssScope": "Lifetime high-water RSS of this benchmark JVM; not an isolated per-run peak",
+      "runs": [
+        {
+          "commit": "c716ef1a5470eec4facf09456a1e338ca0012e47",
+          "milliseconds": 33645,
+          "manifestHash": "b62b30be1ec6a3c2fb5942468ddd001cac665f37b26683f7d0adda36bee216a2",
+          "analyzedFiles": 50000,
+          "filesPerSecond": 1486.104919007282,
+          "kind": "full",
+          "reusedFiles": 0,
+          "testDatabaseBytes": 414693043,
+          "indexMetrics": {
+            "added": {
+              "count": 50000,
+              "truncated": true
+            },
+            "changed": {
+              "count": 0,
+              "truncated": false
+            },
+            "deleted": {
+              "count": 0,
+              "truncated": false
+            },
+            "affected": {
+              "count": 50000,
+              "truncated": true
+            },
+            "milliseconds": 30011,
+            "peakHeapBytes": 254622608,
+            "dependencyScope": "Unique resolved explicit imports only; aliases, wildcard/dynamic imports and Python relative imports remain unresolved",
+            "baseScanAvailable": false
+          },
+          "scanId": "bc5a96b3-904f-4826-b6b7-1e2215127819"
+        },
+        {
+          "commit": "c434322201f0758fa368f37ad0cdf50621576f27",
+          "milliseconds": 23494,
+          "manifestHash": "0fe100ed0f8e2576d3cb21ef4e0ab66a50a7092599e08e69c4b94f0c69e42714",
+          "analyzedFiles": 501,
+          "filesPerSecond": 2128.2029454328763,
+          "kind": "incremental",
+          "reusedFiles": 49499,
+          "testDatabaseBytes": 485004979,
+          "indexMetrics": {
+            "added": {
+              "count": 2,
+              "truncated": false
+            },
+            "changed": {
+              "count": 500,
+              "truncated": false
+            },
+            "deleted": {
+              "count": 2,
+              "truncated": false
+            },
+            "affected": {
+              "count": 508,
+              "truncated": false
+            },
+            "milliseconds": 19763,
+            "peakHeapBytes": 348651520,
+            "dependencyScope": "Unique resolved explicit imports only; aliases, wildcard/dynamic imports and Python relative imports remain unresolved",
+            "baseScanAvailable": true
+          },
+          "scanId": "09c27e9f-25b8-4523-b632-ee464346a9bf"
+        },
+        {
+          "commit": "c434322201f0758fa368f37ad0cdf50621576f27",
+          "milliseconds": 31536,
+          "manifestHash": "0fe100ed0f8e2576d3cb21ef4e0ab66a50a7092599e08e69c4b94f0c69e42714",
+          "analyzedFiles": 50000,
+          "filesPerSecond": 1585.4895991882292,
+          "kind": "fresh-reindex",
+          "reusedFiles": 0,
+          "testDatabaseBytes": 609343155,
+          "indexMetrics": {
+            "added": {
+              "count": 0,
+              "truncated": false
+            },
+            "changed": {
+              "count": 0,
+              "truncated": false
+            },
+            "deleted": {
+              "count": 0,
+              "truncated": false
+            },
+            "affected": {
+              "count": 0,
+              "truncated": false
+            },
+            "milliseconds": 27265,
+            "peakHeapBytes": 374865920,
+            "dependencyScope": "Unique resolved explicit imports only; aliases, wildcard/dynamic imports and Python relative imports remain unresolved",
+            "baseScanAvailable": true
+          },
+          "scanId": "b78fab2f-9529-4931-b74f-fab501545c5c"
+        }
+      ],
+      "os": "Windows 11",
+      "targetExecution": false,
+      "java": "23.0.2",
+      "analyzerClassHashes": {
+        "ai.reverse.api.SourceIndexService": "1982140ce2f13bb3f7cae06640c8167bfb8215323a0fbed8ac470dd30a2a7b67",
+        "ai.reverse.intelligence.PinnedSourceReader": "2f7afc3506b1b434beff0d40986bef98c3ecfa5e1c60a06875f7d8f5466dc0b8",
+        "ai.reverse.intelligence.SourceImpact": "3712cb861fe4b3844d05d0f7e75982475cb348e4fadb54d3f022f07226676463"
+      }
+    }
+  ],
+  "method": "Packed owned Git source, PostgreSQL file/chunk/graph index; full, 1% changes plus add/delete/rename, fresh reindex; real manifest and evidence equality assertions.",
+  "limits": [
+    "512 MiB Java heap; no target builds/scripts executed on the host.",
+    "RSS is benchmark-JVM lifetime high-water, not an isolated per-run peak.",
+    "pg_database_size measures allocated disposable test database including dead tuples, not isolated tenant live bytes.",
+    "Same JVM/JIT for each size; compare incremental with the warm fresh reindex, not only the initial full run.",
+    "Java source indexing benchmark; not a 50k-file embedding or production retrieval/load benchmark.",
+    "Imports are statically resolved only where unique; impact depth four and returned paths bounded."
+  ]
+}

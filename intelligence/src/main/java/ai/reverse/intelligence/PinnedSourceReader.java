@@ -38,7 +38,7 @@ public final class PinnedSourceReader {
     public Snapshot inspect(Path approvedGitDirectory, String commit, Limits limits, BooleanSupplier cancelled) throws IOException {
         if (!commit.matches("[0-9a-f]{40}")) throw new IllegalArgumentException("Exact SHA-1 commit required");
         var files = new ArrayList<FileEvidence>();
-        long bytes = 0,chunkCharacters=0;int analyzed=0,reused=0;
+        long bytes = 0,chunkCharacters=0;int chunkCount=0,analyzed=0,reused=0;
         var parser = new JavaParser(new ParserConfiguration().setLanguageLevel(ParserConfiguration.LanguageLevel.JAVA_21));
         try (Repository repo = new FileRepositoryBuilder().setGitDir(approvedGitDirectory.toFile()).setMustExist(true).build();
              RevWalk revisions = new RevWalk(repo); TreeWalk tree = new TreeWalk(repo)) {
@@ -63,6 +63,7 @@ public final class PinnedSourceReader {
                     var value=cached.get();
                     if(value.bytes()!=size || !tree.getObjectId(0).name().equals(value.gitObjectId()) || !version.equals(value.toolVersion()))throw new IOException("CACHE_PROVENANCE_INVALID");
                     chunkCharacters+=value.chunks().stream().mapToLong(chunk->chunk.text().length()).sum();if(chunkCharacters>67108864)throw new IOException("CHUNK_QUOTA");
+                    chunkCount+=value.chunks().size();if(chunkCount>100000)throw new IOException("CHUNK_QUOTA");
                     files.add(new FileEvidence(path,value.sha256(),value.gitObjectId(),size,value.status(),value.symbols(),value.issues(),value.chunks(),value.dependencies(),value.toolVersion()));reused++;continue;
                 }
                 byte[] content = object.getBytes(limits.fileBytes());
@@ -100,6 +101,7 @@ public final class PinnedSourceReader {
                     }catch(CharacterCodingException invalid){status="INVALID_UTF8";}
                 }
                 chunkCharacters+=chunks.stream().mapToLong(chunk->chunk.text().length()).sum();if(chunkCharacters>67108864)throw new IOException("CHUNK_QUOTA");
+                chunkCount+=chunks.size();if(chunkCount>100000)throw new IOException("CHUNK_QUOTA");
                 var evidence=new FileEvidence(path,hash(content),tree.getObjectId(0).name(),size,status,List.copyOf(symbols),List.copyOf(issues),List.copyOf(chunks),List.copyOf(dependencies),version);
                 files.add(evidence);analyzed++;if(cache!=null)cache.put(evidence);
             }

@@ -13,8 +13,9 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 import static org.junit.jupiter.api.Assertions.*;
 
-@SpringBootTest(properties="LLM_ENABLED=false")
+@SpringBootTest(properties={"LLM_ENABLED=false","app.retention.processing-enabled=false"})
 @AutoConfigureMockMvc
+@org.springframework.test.context.ContextConfiguration(initializers=TestDatabaseGuard.class)
 class FoundationTest {
     @Autowired MockMvc mvc;
     @Autowired JdbcTemplate db;
@@ -30,6 +31,8 @@ class FoundationTest {
         db.update("delete from evidence_artifacts");db.update("delete from runtime_regressions");db.update("delete from runtime_attempts");
         if(Boolean.TRUE.equals(db.queryForObject("select to_regclass('chunk_vectors') is not null",Boolean.class)))db.update("delete from chunk_vectors");
         db.update("delete from code_graph_edges"); db.update("delete from code_graph_nodes"); db.update("delete from code_chunks");
+        db.update("delete from scan_dispatch_outbox");db.update("delete from tenant_dispatch_state");db.update("delete from security_audit");
+        db.update("delete from artifact_write_intents");db.update("delete from retention_workflows");db.update("delete from scan_deletions");
         db.update("delete from scan_index_state");db.update("delete from source_analysis_cache");
         db.update("delete from scan_events"); db.update("delete from findings"); db.update("delete from scan_files"); db.update("delete from scans");
         db.update("delete from scope_grants"); db.update("delete from projects");

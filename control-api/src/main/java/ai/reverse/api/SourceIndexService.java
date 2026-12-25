@@ -12,13 +12,18 @@ import org.springframework.transaction.support.TransactionTemplate;
 @Component
 class SourceIndexService {
     private final JdbcTemplate db;private final ObjectMapper json;private final FixturePolicy fixtures;private final SourceParsers parsers;private final TransactionTemplate tx;
+    private final java.util.concurrent.Semaphore heavyIndex=new java.util.concurrent.Semaphore(1,true);
     SourceIndexService(JdbcTemplate db,ObjectMapper json,FixturePolicy fixtures,SourceParsers parsers,org.springframework.transaction.PlatformTransactionManager manager){this.db=db;this.json=json;this.fixtures=fixtures;this.parsers=parsers;tx=new TransactionTemplate(manager);}
-    private boolean allowed(UUID scan){return db.queryForObject("select count(*) from scans s join scope_grants g on g.tenant_id=s.tenant_id and g.id=s.scope_grant_id where s.id=? and s.status not in ('CANCEL_REQUESTED','CANCELLED','COMPLETED','PARTIAL','FAILED') and g.state='APPROVED' and g.expires_at>now()",Integer.class,scan)==1;}
+    private boolean allowed(UUID scan){return db.queryForObject("select count(*) from scans s join scope_grants g on g.tenant_id=s.tenant_id and g.id=s.scope_grant_id where s.id=? and s.status not in ('CANCEL_REQUESTED','CANCELLED','COMPLETED','PARTIAL','FAILED') and g.state='APPROVED' and g.expires_at>now() and s.deadline_at>now()",Integer.class,scan)==1;}
     private void guard(UUID scan){if(!allowed(scan))throw new java.util.concurrent.CancellationException();}
     private String encode(Object value){try{return json.writeValueAsString(value);}catch(Exception failed){throw new IllegalStateException("SOURCE_ENCODING_FAILED");}}
     private void batch(String sql,List<Object[]> values){if(!values.isEmpty())db.batchUpdate(sql,values,200,(statement,row)->{for(int index=0;index<row.length;index++)statement.setObject(index+1,row[index]);});}
     private static UUID node(UUID tenant,UUID scan,String path){return UUID.nameUUIDFromBytes((tenant+":"+scan+":"+path).getBytes(java.nio.charset.StandardCharsets.UTF_8));}
     void index(UUID scan,Map<String,Object> row)throws Exception {
+        while(!heavyIndex.tryAcquire(200,TimeUnit.MILLISECONDS))guard(scan);
+        try{indexSnapshot(scan,row);}finally{heavyIndex.release();}
+    }
+    private void indexSnapshot(UUID scan,Map<String,Object> row)throws Exception {
         UUID tenant=(UUID)row.get("tenant_id"),project=db.queryForObject("select project_id from scans where id=?",UUID.class,scan);
         String fixture=(String)row.get("fixture"),commit=((String)row.get("commit_sha")).strip();long started=System.nanoTime();
         var prior=db.queryForList("select s.id from scans s join scope_grants g on g.id=s.scope_grant_id and g.tenant_id=s.tenant_id where s.tenant_id=? and s.project_id=? and g.fixture=? and s.id<>? and s.status in ('COMPLETED','PARTIAL') and s.manifest_hash is not null order by s.created_at desc limit 1",tenant,project,fixture,scan);
@@ -31,8 +36,9 @@ class SourceIndexService {
             try{
                 var value=json.readTree(encoded);
                 // Existing durable intents predate source-tool pinning: record the selection explicitly once.
-                if(!value.has("sourceParserImageId")){
-                    db.update("update scans set configuration=configuration || ?::jsonb where id=?",encode(parsers.configuration()),scan);
+                if(!value.has("sourceParserImageId")||!value.has("sourceCacheByteLimit")){
+                    var addition=new LinkedHashMap<String,Object>();parsers.configuration().forEach((key,entry)->{if(!value.has(key))addition.put(key,entry);});
+                    db.update("update scans set configuration=configuration || ?::jsonb where id=?",encode(addition),scan);
                     db.update("update scans set configuration_fingerprint=encode(sha256(convert_to(configuration::text,'UTF8')),'hex') where id=?",scan);
                     return json.readTree(db.queryForObject("select configuration::text from scans where id=?",String.class,scan));
                 }
@@ -41,7 +47,7 @@ class SourceIndexService {
         });
         try(var languages=parsers.open(tenant,scan)){
             if(!languages.imageId().equals(configuration.path("sourceParserImageId").asText()) || !PinnedSourceReader.JAVA_VERSION.equals(configuration.path("sourceJavaParserVersion").asText())
-                || configuration.path("sourceFileLimit").asInt()!=50000 || configuration.path("sourceByteLimit").asInt()!=268435456 || configuration.path("sourceChunkCharacterLimit").asInt()!=67108864)throw new java.io.IOException("SOURCE_ANALYZER_CHANGED");
+                || configuration.path("sourceFileLimit").asInt()!=50000 || configuration.path("sourceByteLimit").asInt()!=268435456 || configuration.path("sourceChunkCharacterLimit").asInt()!=67108864 || configuration.path("sourceChunkCountLimit").asInt()!=100000 || configuration.path("sourceCacheByteLimit").asInt()!=67108864)throw new java.io.IOException("SOURCE_ANALYZER_CHANGED");
             var cache=new Cache(tenant,project,scan,languages.version());
             final long[] lastCheck={0};final boolean[] cancelled={false};
             var snapshot=new PinnedSourceReader(languages.enabled()?languages:null,cache).inspect(fixtures.gitDirectory(fixture),commit,new PinnedSourceReader.Limits(50000,268435456,2097152),()->{
@@ -91,7 +97,7 @@ class SourceIndexService {
         private final UUID tenant,project,scan;private final Map<String,PinnedSourceReader.FileEvidence> values=new HashMap<>();private final List<Object[]> pending=new ArrayList<>();
         Cache(UUID tenant,UUID project,UUID scan,String foreignVersion){
             this.tenant=tenant;this.project=project;this.scan=scan;
-            db.query("select evidence::text from source_analysis_cache where tenant_id=? and project_id=? and parser_version in (?,?,?) order by updated_at desc limit 100000",(org.springframework.jdbc.core.RowCallbackHandler)rs->{
+            db.query("with candidates as(select evidence,updated_at,object_id,extension,parser_version from source_analysis_cache where tenant_id=? and project_id=? and parser_version in (?,?,?) order by updated_at desc,object_id,extension,parser_version limit 100000), bounded as(select evidence,sum(octet_length(evidence::text)) over(order by updated_at desc,object_id,extension,parser_version) as bytes from candidates) select evidence::text from bounded where bytes<=67108864",(org.springframework.jdbc.core.RowCallbackHandler)rs->{
                 try{var file=json.readValue(rs.getString(1),PinnedSourceReader.FileEvidence.class);values.putIfAbsent(key(file.gitObjectId(),PinnedSourceReader.extension(file.path()),file.toolVersion()),file);}catch(Exception invalid){throw new IllegalStateException("CACHE_INVALID");}
             },tenant,project,PinnedSourceReader.JAVA_VERSION,foreignVersion,"opaque/1");
         }

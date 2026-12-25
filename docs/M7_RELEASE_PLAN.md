@@ -2,7 +2,7 @@
 
 The owner confirmed that no hardened worker or independent security review is available. The current Docker Desktop registers runc/NVIDIA runtimes, not gVisor. A restricted non-root Docker fixture is not a substitute for hardened arbitrary-code isolation. Arbitrary customer builds, generated code and generic live application testing must remain disabled. Do not label the enterprise release VERIFIED until its actual external gates pass.
 
-After M6 verification, implement and test the local controls in small slices:
+The local controls below are implemented. Actual acceptance status is recorded in [the implementation ledger](IMPLEMENTATION_STATUS.md); this list is not an enterprise release certification:
 
 1. Tenant-fair durable dispatch with an atomic scan-start outbox, bounded admission, persisted leases and stable Temporal workflow IDs. Test lost acknowledgement, duplicate delivery, competing tenants and service outage recovery against PostgreSQL/Temporal.
 2. Enforced admission-to-execution deadlines, grant revocation, authenticated audit records and clear blocked capabilities. Deadline/cancellation must stop work and retain cleanup/recovery state; no fabricated successful terminal state.

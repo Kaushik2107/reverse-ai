@@ -15,22 +15,23 @@ class RuntimeActivities implements RuntimeScanWorkflow.Activities {
         if(!"TRUSTED_FIXTURE".equals(row.get("execution_profile")) || !"APPROVED".equals(row.get("state")) || !((java.sql.Timestamp)row.get("expires_at")).toInstant().isAfter(java.time.Instant.now()))throw new IllegalStateException("SCOPE_DENIED");
         return row;
     }
+    private boolean stopped(UUID id){return db.queryForObject("select count(*) from scans s join scope_grants g on g.id=s.scope_grant_id and g.tenant_id=s.tenant_id where s.id=? and s.status not in ('CANCEL_REQUESTED','CANCELLED','COMPLETED','PARTIAL','FAILED') and g.state='APPROVED' and g.expires_at>now() and s.deadline_at>now()",Integer.class,id)!=1;}
     public void attempt(String value,String attempt) {
         UUID id=UUID.fromString(value);
         try {
             var row=scope(id);UUID tenant=(UUID)row.get("tenant_id");
             if(Set.of("CANCELLED","COMPLETED","PARTIAL","FAILED").contains(row.get("status")))return;
-            if("CANCEL_REQUESTED".equals(row.get("status")))throw new java.util.concurrent.CancellationException();
+            if(stopped(id))throw new java.util.concurrent.CancellationException();
             if(db.queryForObject("select count(*) from runtime_attempts where tenant_id=? and scan_id=? and attempt=?",Integer.class,tenant,id,attempt)>0)return;
             var manifest=policy.authorize((String)row.get("fixture"),((String)row.get("commit_sha")).strip());
             JsonNode config=json.readTree((String)row.get("configuration"));
             if(!"TRUSTED_FIXTURE".equals(config.path("profile").asText()) || !manifest.imageId().equals(config.path("imageId").asText()))throw new IllegalStateException("FIXTURE_IMAGE_CHANGED");
             phase(id,"EXECUTING");
-            var result=sandbox.run(tenant,id,attempt,manifest,()->"CANCEL_REQUESTED".equals(db.queryForObject("select status from scans where id=?",String.class,id)));
+            var result=sandbox.run(tenant,id,attempt,manifest,()->stopped(id));
             String encoded=json.writeValueAsString(result);
             tx.executeWithoutResult(transaction->{
                 var current=db.queryForMap("select status from scans where id=? for update",id);scope(id);
-                if(Set.of("CANCEL_REQUESTED","CANCELLED","COMPLETED","PARTIAL","FAILED").contains(current.get("status")))return;
+                if(stopped(id))return;
                 db.update("insert into runtime_attempts(tenant_id,scan_id,attempt,observation) values (?,?,?,?::jsonb) on conflict do nothing",tenant,id,attempt,encoded);
             });
         }catch(Exception failure){
@@ -38,7 +39,7 @@ class RuntimeActivities implements RuntimeScanWorkflow.Activities {
                 db.update("insert into runtime_attempts(tenant_id,scan_id,attempt,observation) select tenant_id,id,?,?::jsonb from scans where id=? and status not in ('COMPLETED','PARTIAL','FAILED','CANCELLED','CANCEL_REQUESTED') on conflict do nothing",attempt,json.writeValueAsString(tool.evidence),id);
             }catch(com.fasterxml.jackson.core.JsonProcessingException encoding){ /* safe error code below still records tool failure */ }
             String safe=failure instanceof java.util.concurrent.CancellationException?"RUNTIME_CANCELLED":failure.getMessage()!=null && Set.of("SCOPE_DENIED","FIXTURE_IMAGE_CHANGED","RUNTIME_FIXTURE_NOT_APPROVED","TRUSTED_RUNTIME_UNAVAILABLE").contains(failure.getMessage())?failure.getMessage():"RUNTIME_TOOL_FAILED";
-            db.update("update scans set error_code=? where id=? and status not in ('COMPLETED','PARTIAL','FAILED','CANCELLED')",safe,id);
+            db.update("update scans set error_code=case when error_code in ('DEADLINE_EXCEEDED','SCOPE_REVOKED') then error_code else ? end where id=? and status not in ('COMPLETED','PARTIAL','FAILED','CANCELLED')",safe,id);
             throw io.temporal.failure.ApplicationFailure.newNonRetryableFailure("Runtime check could not complete",safe);
         }
     }
@@ -48,7 +49,7 @@ class RuntimeActivities implements RuntimeScanWorkflow.Activities {
         try {
         tx.executeWithoutResult(transaction->{
             var row=db.queryForMap("select status,tenant_id from scans where id=? for update",id);
-            if(Set.of("CANCEL_REQUESTED","CANCELLED","COMPLETED","PARTIAL","FAILED").contains(row.get("status")))return;
+            if(stopped(id))return;
             var authorized=scope(id);UUID tenant=(UUID)row.get("tenant_id");
             var attempts=db.queryForList("select attempt,observation::text as observation from runtime_attempts where tenant_id=? and scan_id=? order by attempt",tenant,id);
             if(attempts.size()!=3)throw new IllegalStateException("RUNTIME_ATTEMPTS_INCOMPLETE");

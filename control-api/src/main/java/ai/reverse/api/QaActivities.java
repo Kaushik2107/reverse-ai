@@ -8,14 +8,14 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 @Component
 class QaActivities implements QaScanWorkflow.Activities {
-    private final JdbcTemplate db;private final ObjectMapper json;private final QaFixturePolicy policy;private final QaFixtureSandbox sandbox;private final TransactionTemplate tx;
-    QaActivities(JdbcTemplate db,ObjectMapper json,QaFixturePolicy policy,QaFixtureSandbox sandbox,org.springframework.transaction.PlatformTransactionManager manager){this.db=db;this.json=json;this.policy=policy;this.sandbox=sandbox;tx=new TransactionTemplate(manager);}
+    private final JdbcTemplate db;private final ObjectMapper json;private final QaFixturePolicy policy;private final QaFixtureSandbox sandbox;private final TransactionTemplate tx;private final ArtifactRepository artifacts;
+    QaActivities(JdbcTemplate db,ObjectMapper json,QaFixturePolicy policy,QaFixtureSandbox sandbox,org.springframework.transaction.PlatformTransactionManager manager,ArtifactRepository artifacts){this.db=db;this.json=json;this.policy=policy;this.sandbox=sandbox;tx=new TransactionTemplate(manager);this.artifacts=artifacts;}
     private Map<String,Object> scope(UUID id){
         var row=db.queryForMap("select s.tenant_id,s.configuration::text as configuration,g.fixture,g.commit_sha,g.state,g.expires_at,g.execution_profile from scans s join scope_grants g on g.id=s.scope_grant_id and g.tenant_id=s.tenant_id where s.id=?",id);
         if(!"TRUSTED_QA".equals(row.get("execution_profile")) || !"APPROVED".equals(row.get("state")) || !((java.sql.Timestamp)row.get("expires_at")).toInstant().isAfter(java.time.Instant.now()))throw new IllegalStateException("SCOPE_DENIED");
         return row;
     }
-    private boolean stopped(UUID id){return db.queryForObject("select count(*) from scans s join scope_grants g on g.id=s.scope_grant_id and g.tenant_id=s.tenant_id where s.id=? and s.status not in ('CANCEL_REQUESTED','CANCELLED','COMPLETED','PARTIAL','FAILED') and g.state='APPROVED' and g.expires_at>now()",Integer.class,id)!=1;}
+    private boolean stopped(UUID id){return db.queryForObject("select count(*) from scans s join scope_grants g on g.id=s.scope_grant_id and g.tenant_id=s.tenant_id where s.id=? and s.status not in ('CANCEL_REQUESTED','CANCELLED','COMPLETED','PARTIAL','FAILED') and g.state='APPROVED' and g.expires_at>now() and s.deadline_at>now()",Integer.class,id)!=1;}
     public void qaAttempt(String value,String attempt){
         UUID id=UUID.fromString(value);
         try {
@@ -32,8 +32,7 @@ class QaActivities implements QaScanWorkflow.Activities {
                     String expected=db.queryForObject("select evidence->>'sha256' from scan_files where tenant_id=? and scan_id=? and path='src/main/resources/qa-contract.json'",String.class,tenant,id);
                     if(!raw.path("oracleHash").asText().equals(expected))throw new IllegalStateException("QA_ORACLE_CHANGED");
                     byte[] data=json.writeValueAsBytes(raw);if(data.length>1048576)throw new IllegalArgumentException("ARTIFACT_BUDGET");
-                    String hash=FixtureSandbox.hash(data);UUID artifact=UUID.nameUUIDFromBytes((tenant+":"+id+":"+hash).getBytes(java.nio.charset.StandardCharsets.UTF_8));
-                    db.update("insert into evidence_artifacts(id,tenant_id,scan_id,mime,content_hash,data) values (?,?,?,'application/json',?,?) on conflict do nothing",artifact,tenant,id,hash,data);
+                    String hash=FixtureSandbox.hash(data);UUID artifact=artifacts.save(tenant,id,"application/json",data);
                     var stored=new LinkedHashMap<String,Object>(result);stored.put("observation",summary);stored.put("rawArtifactId",artifact);stored.put("rawArtifactHash",hash);stored.put("oracleHash",expected);
                     db.update("insert into runtime_attempts(tenant_id,scan_id,attempt,observation) values (?,?,?,?::jsonb) on conflict do nothing",tenant,id,attempt,json.writeValueAsString(stored));
                 }catch(com.fasterxml.jackson.core.JsonProcessingException invalid){throw new IllegalStateException("INVALID_QA_ENCODING");}
@@ -41,7 +40,7 @@ class QaActivities implements QaScanWorkflow.Activities {
         }catch(Exception failed){
             if(failed instanceof FixtureSandbox.ProbeFailure tool)try{db.update("insert into runtime_attempts(tenant_id,scan_id,attempt,observation) select tenant_id,id,?,?::jsonb from scans where id=? and status not in ('COMPLETED','PARTIAL','FAILED','CANCELLED','CANCEL_REQUESTED') on conflict do nothing",attempt,json.writeValueAsString(tool.evidence),id);}catch(com.fasterxml.jackson.core.JsonProcessingException ignored){}
             String safe=failed instanceof java.util.concurrent.CancellationException?"QA_SCOPE_OR_CANCELLED":failed.getMessage()!=null&&Set.of("SCOPE_DENIED","QA_IMAGE_CHANGED","QA_ORACLE_CHANGED","TRUSTED_QA_UNAVAILABLE").contains(failed.getMessage())?failed.getMessage():"QA_TOOL_FAILED";
-            db.update("update scans set error_code=? where id=? and status not in ('COMPLETED','PARTIAL','FAILED','CANCELLED')",safe,id);
+            db.update("update scans set error_code=case when error_code in ('DEADLINE_EXCEEDED','SCOPE_REVOKED') then error_code else ? end where id=? and status not in ('COMPLETED','PARTIAL','FAILED','CANCELLED')",safe,id);
             throw io.temporal.failure.ApplicationFailure.newNonRetryableFailure("Owned QA attempt incomplete",safe);
         }
     }

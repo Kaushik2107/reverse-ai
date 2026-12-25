@@ -16,8 +16,8 @@ import io.temporal.client.WorkflowClient;
 @RestController
 @RequestMapping("/api/v1")
 class ScanController {
-    private final JdbcTemplate db; private final FixturePolicy fixtures; private final ObjectProvider<WorkflowClient> temporal;private final com.fasterxml.jackson.databind.ObjectMapper json;private final RuntimeFixturePolicy runtime;private final QaFixturePolicy qa;private final SourceParsers parsers;
-    ScanController(JdbcTemplate db,FixturePolicy fixtures,ObjectProvider<WorkflowClient> temporal,com.fasterxml.jackson.databind.ObjectMapper json,RuntimeFixturePolicy runtime,QaFixturePolicy qa,SourceParsers parsers) {this.db=db;this.fixtures=fixtures;this.temporal=temporal;this.json=json;this.runtime=runtime;this.qa=qa;this.parsers=parsers;}
+    private final JdbcTemplate db; private final FixturePolicy fixtures; private final ObjectProvider<WorkflowClient> temporal;private final com.fasterxml.jackson.databind.ObjectMapper json;private final RuntimeFixturePolicy runtime;private final QaFixturePolicy qa;private final SourceParsers parsers;private final SecurityAudit audit;private final ArtifactRepository artifacts;
+    ScanController(JdbcTemplate db,FixturePolicy fixtures,ObjectProvider<WorkflowClient> temporal,com.fasterxml.jackson.databind.ObjectMapper json,RuntimeFixturePolicy runtime,QaFixturePolicy qa,SourceParsers parsers,SecurityAudit audit,ArtifactRepository artifacts) {this.db=db;this.fixtures=fixtures;this.temporal=temporal;this.json=json;this.runtime=runtime;this.qa=qa;this.parsers=parsers;this.audit=audit;this.artifacts=artifacts;}
     record Grant(@NotBlank String fixture,@Pattern(regexp="[0-9a-f]{40}") @NotNull String commit,@Pattern(regexp="STATIC_ONLY|TRUSTED_FIXTURE|TRUSTED_WEB|TRUSTED_QA") String executionProfile) {}
     record Start(@NotNull UUID scopeGrantId,@Pattern(regexp="STATIC_ONLY|TRUSTED_FIXTURE|TRUSTED_WEB|TRUSTED_QA") String profile) {}
     @PostMapping("/projects/{project}/scope-grants") @ResponseStatus(HttpStatus.CREATED)
@@ -38,6 +38,7 @@ class ScanController {
         if(temporal.getIfAvailable()==null) throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE);
         if(!key.matches("[A-Za-z0-9._-]{1,120}")) throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
         db.queryForObject("select id from tenants where id=? for update",UUID.class,user.tenant);
+        if(db.queryForObject("select count(*) from scan_deletions where tenant_id=? and project_id=? and request_key_hash=?",Integer.class,user.tenant,project,FixtureSandbox.hash(key))>0)throw new ResponseStatusException(HttpStatus.GONE);
         String profile=start.profile()==null?"STATIC_ONLY":start.profile();
         var previous=db.queryForList("select id,scope_grant_id,configuration->>'profile' as profile from scans where tenant_id=? and project_id=? and idempotency_key=?",user.tenant,project,key);
         if(!previous.isEmpty()) {
@@ -54,8 +55,9 @@ class ScanController {
             if(profile.equals("TRUSTED_QA"))qaManifest=authorizeQa((String)grant.get("fixture"),((String)grant.get("commit_sha")).strip());
             else manifest=authorizeRuntime((String)grant.get("fixture"),((String)grant.get("commit_sha")).strip(),profile.equals("TRUSTED_WEB"));
         }
-        if(db.queryForObject("select count(*) from scans where tenant_id=? and status not in ('COMPLETED','PARTIAL','CANCELLED','FAILED')",Integer.class,user.tenant)>=2)
+        if(db.queryForObject("select count(*) from scans where tenant_id=? and status not in ('COMPLETED','PARTIAL','CANCELLED','FAILED')",Integer.class,user.tenant)>=db.queryForObject("select max_active_scans from tenants where id=?",Integer.class,user.tenant))
             throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS);
+        if(db.queryForObject("select count(*) from scans where tenant_id=?",Integer.class,user.tenant)>=db.queryForObject("select max_retained_scans from tenants where id=?",Integer.class,user.tenant))throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS);
         UUID id=UUID.randomUUID();
         db.update("insert into scans(id,tenant_id,project_id,scope_grant_id,idempotency_key,status) values (?,?,?,?,?,'QUEUED')",id,user.tenant,project,start.scopeGrantId(),key);
         if(manifest!=null)try{
@@ -67,17 +69,24 @@ class ScanController {
             var frozen=Map.of("profile","TRUSTED_QA","imageId",qaManifest.imageId(),"proxyImageId",qaManifest.proxyImageId(),"sourceCommit",qaManifest.sourceCommit(),"policy",qaManifest.policy(),"capability",qaManifest.capability(),"runtimeAttempts",2,"maxWallSeconds",600,"toolVersion","k6/2.4.0;toxiproxy/2.13.0;jacoco/0.8.16;pitest/1.31.1;otel/1.49.0");
             db.update("update scans set configuration=configuration || ?::jsonb where id=?",json.writeValueAsString(frozen),id);
         }catch(com.fasterxml.jackson.core.JsonProcessingException invalid){throw new IllegalStateException(invalid);}
-        try{db.update("update scans set configuration=configuration || ?::jsonb where id=?",json.writeValueAsString(parsers.configuration()),id);}
+        try{var source=new LinkedHashMap<String,Object>(parsers.configuration());source.put("artifactStorageId",artifacts.identity());db.update("update scans set configuration=configuration || ?::jsonb where id=?",json.writeValueAsString(source),id);}
         catch(IllegalStateException unavailable){throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE);}
         catch(com.fasterxml.jackson.core.JsonProcessingException invalid){throw new IllegalStateException(invalid);}
         db.update("update scans set configuration_fingerprint=encode(sha256(convert_to(configuration::text,'UTF8')),'hex') where id=?",id);
+        db.update("update scans set deadline_at=created_at+make_interval(secs=>coalesce((configuration->>'maxWallSeconds')::int,600)) where id=?",id);
+        db.update("insert into scan_dispatch_outbox(tenant_id,scan_id) values (?,?)",user.tenant,id);
+        audit.record(user.tenant,user.getUsername(),"SCAN_ADMITTED",id,Map.of("profile",profile));
         db.update("insert into scan_events(tenant_id,scan_id,status) values (?,?,'QUEUED')",user.tenant,id);
         return scan(user,id);
     }
     @GetMapping("/scans/{id}") Map<String,Object> scan(@AuthenticationPrincipal Security.Identity user,@PathVariable UUID id) {
-        var rows=db.queryForList("select id,status,error_code,manifest_hash,configuration_fingerprint,configuration::text as configuration,created_at from scans where tenant_id=? and id=?",user.tenant,id);
+        var rows=db.queryForList("select id,project_id,scope_grant_id,status,error_code,manifest_hash,configuration_fingerprint,configuration::text as configuration,created_at,deadline_at from scans where tenant_id=? and id=?",user.tenant,id);
         if(rows.isEmpty()) throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         return rows.get(0);
+    }
+    @GetMapping("/projects/{project}/scans") List<Map<String,Object>> history(@AuthenticationPrincipal Security.Identity user,@PathVariable UUID project,@RequestParam(defaultValue="50")int limit,@RequestParam(required=false)UUID cursor){
+        project(user,project);if(limit<1||limit>100)throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+        return db.queryForList("select id,project_id,scope_grant_id,status,error_code,manifest_hash,configuration_fingerprint,configuration::text as configuration,created_at,deadline_at from scans where tenant_id=? and project_id=? and (?::uuid is null or (created_at,id)<(select created_at,id from scans where tenant_id=? and project_id=? and id=?)) order by created_at desc,id desc limit ?",user.tenant,project,cursor,user.tenant,project,cursor,limit);
     }
     @GetMapping("/scans/{id}/findings") List<Map<String,Object>> findings(@AuthenticationPrincipal Security.Identity user,@PathVariable UUID id,@RequestParam(defaultValue="100") int limit,@RequestParam(required=false) UUID cursor) {
         scan(user,id);if(limit<1||limit>100)throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
@@ -96,6 +105,7 @@ class ScanController {
         admin(user); scan(user,id);
         if(!key.matches("[A-Za-z0-9._-]{1,120}")) throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
         db.update("update scans set status='CANCEL_REQUESTED' where tenant_id=? and id=? and status not in ('COMPLETED','PARTIAL','FAILED','CANCELLED')",user.tenant,id);
+        audit.record(user.tenant,user.getUsername(),"SCAN_CANCELLED",id,Map.of("operation","CANCEL_REQUESTED"));
         // Activity polls persisted cancellation; signal also stops subsequent workflow work.
         var client=temporal.getIfAvailable();
         if(client!=null) { try {
@@ -119,7 +129,7 @@ class ScanController {
         var counts=db.queryForMap("select (select count(*) from findings where tenant_id=? and scan_id=?) as findings,(select count(*) from scan_files where tenant_id=? and scan_id=?) as files",user.tenant,id,user.tenant,id);
         return Map.of("scan",scan(user,id),"findings",findings(user,id,100,null),"files",files(user,id,100,null),"counts",counts,
             "runtimeAttempts",decodeEvidence(db.queryForList("select attempt,observation::text as evidence from runtime_attempts where tenant_id=? and scan_id=? order by attempt",user.tenant,id)),
-            "artifacts",db.queryForList("select id,mime,content_hash,octet_length(data) as bytes from evidence_artifacts where tenant_id=? and scan_id=? order by id limit 100",user.tenant,id),
+            "artifacts",db.queryForList("select id,mime,content_hash,byte_size as bytes from evidence_artifacts where tenant_id=? and scan_id=? order by id limit 100",user.tenant,id),
             "coverage",coverage(user,id),"limitations",List.of("Static support limited to documented literal-rule families; optional JS/TS/Python parser prerequisites apply","Runtime applies only when actual trusted fixture observations are present","Agent plan evidence is separate from verified findings","First 100 files/findings; use cursor endpoints for remaining rows"));
     }
     @GetMapping(value="/scans/{id}/export",params="format=markdown",produces="text/markdown")
@@ -155,7 +165,8 @@ class ScanController {
             Map.of("id","booking.web.v1","status",runtime.webAvailable()?"CONDITIONAL":"UNAVAILABLE","reason","Explicit TRUSTED_WEB grant and pinned owned browser/schema/advisory images only; generic live URLs remain unsupported"),
             Map.of("id","booking.qa.v1","status",qa.available()?"CONDITIONAL":"UNAVAILABLE","reason","Explicit TRUSTED_QA grant, pinned owned fixture/proxy and bounded private Docker network only; no production load"),
             Map.of("id","source.multilanguage.v1","status",parsers.available()?"CONDITIONAL":"UNAVAILABLE","reason","Pinned network-disabled Babel/Python tool required; declarations/imports plus narrow literal arithmetic rules only"),
-            Map.of("id","source.incremental.v1","status","CONDITIONAL","reason","Same-tenant/project versioned blob reuse, 200-file durable batches, 50k file and 64 MiB chunk budgets; resolved-import impact is bounded"));
+            Map.of("id","source.incremental.v1","status","CONDITIONAL","reason","Same-tenant/project versioned blob reuse, 200-file durable batches, 50k file and 64 MiB chunk budgets; resolved-import impact is bounded"),
+            Map.of("id","runtime.hardened.v1","status","BLOCKED","reason","No reviewed separate hardened execution worker is configured; arbitrary target code execution is disabled"));
     }
     private void project(Security.Identity user,UUID id) {if(db.queryForObject("select count(*) from projects where tenant_id=? and id=?",Integer.class,user.tenant,id)!=1)throw new ResponseStatusException(HttpStatus.NOT_FOUND);}
     private List<Map<String,Object>> decodeEvidence(List<Map<String,Object>> rows) {

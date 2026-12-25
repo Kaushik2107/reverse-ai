@@ -16,8 +16,10 @@ class StaticScanActivities implements ScanWorkflow.Activities {
     }
     public void inspect(String value) {
         UUID id=UUID.fromString(value);
-        var row=db.queryForMap("select s.tenant_id,s.status,g.fixture,g.commit_sha,g.state,g.expires_at from scans s join scope_grants g on g.tenant_id=s.tenant_id and g.id=s.scope_grant_id where s.id=?",id);
+        var row=db.queryForMap("select s.tenant_id,s.status,s.deadline_at,g.fixture,g.commit_sha,g.state,g.expires_at from scans s join scope_grants g on g.tenant_id=s.tenant_id and g.id=s.scope_grant_id where s.id=?",id);
         if(Set.of("COMPLETED","PARTIAL","CANCELLED","FAILED").contains(row.get("status"))) return;
+        if("CANCEL_REQUESTED".equals(row.get("status")))return;
+        if(!((java.sql.Timestamp)row.get("deadline_at")).toInstant().isAfter(java.time.Instant.now())){db.update("update scans set status='CANCEL_REQUESTED',error_code='DEADLINE_EXCEEDED' where id=?",id);return;}
         if(!"APPROVED".equals(row.get("state")) || !((java.sql.Timestamp)row.get("expires_at")).toInstant().isAfter(java.time.Instant.now())) {
             db.update("update scans set error_code='SCOPE_DENIED' where id=?",id);
             throw io.temporal.failure.ApplicationFailure.newNonRetryableFailure("Scope denied","SCOPE_DENIED");
@@ -27,6 +29,9 @@ class StaticScanActivities implements ScanWorkflow.Activities {
         try {
             indexer.index(id,row);
         } catch(java.util.concurrent.CancellationException cancelled) {
+            if(Boolean.TRUE.equals(db.queryForObject("select deadline_at<=now() from scans where id=?",Boolean.class,id))){
+                db.update("update scans set status='CANCEL_REQUESTED',error_code='DEADLINE_EXCEEDED' where id=? and status not in ('COMPLETED','PARTIAL','FAILED','CANCELLED')",id);return;
+            }
             if(!"CANCEL_REQUESTED".equals(db.queryForObject("select status from scans where id=?",String.class,id))){
                 db.update("update scans set error_code='SCOPE_DENIED' where id=?",id);
                 throw io.temporal.failure.ApplicationFailure.newNonRetryableFailure("Scope expired during indexing","SCOPE_DENIED");

@@ -9,14 +9,14 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 @Component
 class WebActivities implements WebScanWorkflow.Activities {
-    private final JdbcTemplate db;private final ObjectMapper json;private final RuntimeFixturePolicy policy;private final WebFixtureSandbox sandbox;private final TransactionTemplate tx;
-    WebActivities(JdbcTemplate db,ObjectMapper json,RuntimeFixturePolicy policy,WebFixtureSandbox sandbox,org.springframework.transaction.PlatformTransactionManager manager){this.db=db;this.json=json;this.policy=policy;this.sandbox=sandbox;tx=new TransactionTemplate(manager);}
+    private final JdbcTemplate db;private final ObjectMapper json;private final RuntimeFixturePolicy policy;private final WebFixtureSandbox sandbox;private final TransactionTemplate tx;private final ArtifactRepository artifacts;
+    WebActivities(JdbcTemplate db,ObjectMapper json,RuntimeFixturePolicy policy,WebFixtureSandbox sandbox,org.springframework.transaction.PlatformTransactionManager manager,ArtifactRepository artifacts){this.db=db;this.json=json;this.policy=policy;this.sandbox=sandbox;tx=new TransactionTemplate(manager);this.artifacts=artifacts;}
     private Map<String,Object> scope(UUID id){
         var row=db.queryForMap("select s.tenant_id,s.status,s.configuration::text as configuration,g.fixture,g.commit_sha,g.state,g.expires_at,g.execution_profile from scans s join scope_grants g on g.id=s.scope_grant_id and g.tenant_id=s.tenant_id where s.id=?",id);
         if(!"TRUSTED_WEB".equals(row.get("execution_profile")) || !"APPROVED".equals(row.get("state")) || !((java.sql.Timestamp)row.get("expires_at")).toInstant().isAfter(java.time.Instant.now()))throw new IllegalStateException("SCOPE_DENIED");
         return row;
     }
-    private boolean stopped(UUID id){return db.queryForObject("select count(*) from scans s join scope_grants g on g.id=s.scope_grant_id and g.tenant_id=s.tenant_id where s.id=? and s.status not in ('CANCEL_REQUESTED','CANCELLED','COMPLETED','PARTIAL','FAILED') and g.state='APPROVED' and g.expires_at>now()",Integer.class,id)!=1;}
+    private boolean stopped(UUID id){return db.queryForObject("select count(*) from scans s join scope_grants g on g.id=s.scope_grant_id and g.tenant_id=s.tenant_id where s.id=? and s.status not in ('CANCEL_REQUESTED','CANCELLED','COMPLETED','PARTIAL','FAILED') and g.state='APPROVED' and g.expires_at>now() and s.deadline_at>now()",Integer.class,id)!=1;}
     public void webAttempt(String value,String attempt){
         UUID id=UUID.fromString(value);
         try{
@@ -59,13 +59,12 @@ class WebActivities implements WebScanWorkflow.Activities {
         }catch(Exception failure){
             if(failure instanceof FixtureSandbox.ProbeFailure tool)try{db.update("insert into runtime_attempts(tenant_id,scan_id,attempt,observation) select tenant_id,id,?,?::jsonb from scans where id=? and status not in ('COMPLETED','PARTIAL','FAILED','CANCELLED','CANCEL_REQUESTED') on conflict do nothing",attempt,json.writeValueAsString(tool.evidence),id);}catch(com.fasterxml.jackson.core.JsonProcessingException ignored){}
             String safe=failure instanceof java.util.concurrent.CancellationException?"WEB_SCOPE_OR_CANCELLED":failure.getMessage()!=null&&Set.of("SCOPE_DENIED","FIXTURE_IMAGE_CHANGED","SCHEMA_ORACLE_CHANGED","TRUSTED_WEB_UNAVAILABLE").contains(failure.getMessage())?failure.getMessage():"WEB_TOOL_FAILED";
-            db.update("update scans set error_code=? where id=? and status not in ('COMPLETED','PARTIAL','FAILED','CANCELLED')",safe,id);
+            db.update("update scans set error_code=case when error_code in ('DEADLINE_EXCEEDED','SCOPE_REVOKED') then error_code else ? end where id=? and status not in ('COMPLETED','PARTIAL','FAILED','CANCELLED')",safe,id);
             throw io.temporal.failure.ApplicationFailure.newNonRetryableFailure("Owned web QA could not complete",safe);
         }
     }
     private UUID artifact(UUID tenant,UUID scan,String mime,byte[] bytes){
-        if(bytes.length>1048576)throw new IllegalArgumentException("ARTIFACT_BUDGET");String hash=FixtureSandbox.hash(bytes);UUID id=UUID.nameUUIDFromBytes((tenant+":"+scan+":"+hash).getBytes(java.nio.charset.StandardCharsets.UTF_8));
-        db.update("insert into evidence_artifacts(id,tenant_id,scan_id,mime,content_hash,data) values (?,?,?,?,?,?) on conflict do nothing",id,tenant,scan,mime,hash,bytes);return id;
+        return artifacts.save(tenant,scan,mime,bytes);
     }
     public void webVerdict(String value){
         UUID id=UUID.fromString(value);phase(id,"VERIFYING");

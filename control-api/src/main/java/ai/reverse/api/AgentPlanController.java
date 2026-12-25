@@ -31,11 +31,15 @@ class AgentPlanController {
         if(rows.isEmpty())throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         return Map.of("plan",rows.get(0),"tasks",db.queryForList("select task_id,status,result::text as result from agent_tasks where tenant_id=? and plan_id=? order by task_id",user.tenant,plan));
     }
-    @PostMapping("/{plan}/execute") @ResponseStatus(HttpStatus.ACCEPTED)
-    Map<String,Object> execute(@AuthenticationPrincipal Security.Identity user,@PathVariable UUID id,@PathVariable UUID plan,@RequestHeader("Idempotency-Key") String key) {
+    @PostMapping("/{plan}/execute") @ResponseStatus(HttpStatus.ACCEPTED) @org.springframework.transaction.annotation.Transactional
+    public Map<String,Object> execute(@AuthenticationPrincipal Security.Identity user,@PathVariable UUID id,@PathVariable UUID plan,@RequestHeader("Idempotency-Key") String key) {
         if(user.getAuthorities().stream().noneMatch(a->a.getAuthority().equals("ROLE_ADMIN")))throw new ResponseStatusException(HttpStatus.FORBIDDEN);
         if(!key.matches("[A-Za-z0-9._-]{1,120}"))throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+        var scans=db.queryForList("select id from scans where tenant_id=? and id=? for update",user.tenant,id);if(scans.isEmpty())throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        db.queryForObject("select id from tenants where id=? for update",UUID.class,user.tenant);
         read(user,id,plan);if(temporal.getIfAvailable()==null)throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE);
+        var status=db.queryForObject("select execution_status from agent_plans where tenant_id=? and id=? for update",String.class,user.tenant,plan);
+        if("NOT_EXECUTED".equals(status)&&db.queryForObject("select count(*) from agent_plans where tenant_id=? and execution_status in ('QUEUED','RUNNING','CANCEL_REQUESTED')",Integer.class,user.tenant)>=2)throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS);
         db.update("update agent_plans set execution_status='QUEUED' where tenant_id=? and id=? and execution_status='NOT_EXECUTED'",user.tenant,plan);
         return read(user,id,plan);
     }
@@ -45,6 +49,7 @@ class AgentPlanController {
         if(scans.isEmpty())throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         if(!"EXTERNAL_ALLOWED".equals(scans.get(0).get("model_data_consent")))throw new ResponseStatusException(HttpStatus.FORBIDDEN);
         if(!Set.of("COMPLETED","PARTIAL").contains(scans.get(0).get("status")))throw new ResponseStatusException(HttpStatus.CONFLICT);
+        if(db.queryForObject("select count(*) from agent_plans where tenant_id=? and scan_id=?",Integer.class,user.tenant,id)>=100)throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS);
         String requestedMode=request.retrievalMode()==null?"LEXICAL":request.retrievalMode();Map<String,Object> context;
         try{context=retrieval.retrieve(user.tenant,id,request.query(),5,6000,requestedMode,true);}
         catch(IllegalStateException unavailable){throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE);}

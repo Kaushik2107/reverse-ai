@@ -1,0 +1,25 @@
+{
+  "backupSha256": "896d1bebceec893a30c514f2da66d4e46fa6fffd72fd026d881276b05bbcddee",
+  "backupBytes": 80417,
+  "counts": {
+    "tenants": 3,
+    "projects": 1,
+    "scans": 2,
+    "files": 3,
+    "chunks": 3,
+    "artifacts": 0,
+    "dispatch": 2,
+    "audit": 2,
+    "migrations": 21,
+    "externalFileArtifacts": 0
+  },
+  "temporaryRestoreDatabase": "reverse_ai_restore_9ff87218b4ed",
+  "restoredProbe": true,
+  "sourceDatabase": "reverse_ai_test",
+  "limitations": [
+    "Same-engine logical database restore drill only; not off-host disaster recovery",
+    "External filesystem artifact bytes need their own consistent backup and restore policy",
+    "Backups remain in ignored var/backups; never commit raw dumps"
+  ],
+  "timestamp": "2026-12-25T08:18:02.2488684+00:00"
+}

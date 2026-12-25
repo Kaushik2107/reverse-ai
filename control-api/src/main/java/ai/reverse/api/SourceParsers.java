@@ -17,7 +17,7 @@ class SourceParsers {
     SourceParsers(@Value("${app.languages.enabled:false}")boolean enabled,@Value("${app.languages.manifest:.tools/parser-image.json}")String manifest,ObjectMapper json,FixtureSandbox docker){this.enabled=enabled;this.manifest=Path.of(manifest);this.json=json;this.docker=docker;}
     boolean available(){try{return image()!=null;}catch(Exception failure){return false;}}
     Map<String,Object> configuration(){
-        try{return Map.of("sourceParserImageId",enabled?image():"DISABLED","sourceJavaParserVersion",PinnedSourceReader.JAVA_VERSION,"sourceFileLimit",50000,"sourceByteLimit",268435456,"sourceChunkCharacterLimit",67108864);}
+        try{return Map.of("sourceParserImageId",enabled?image():"DISABLED","sourceJavaParserVersion",PinnedSourceReader.JAVA_VERSION,"sourceFileLimit",50000,"sourceByteLimit",268435456,"sourceChunkCharacterLimit",67108864,"sourceChunkCountLimit",100000,"sourceCacheByteLimit",67108864);}
         catch(IOException failure){throw new IllegalStateException("PARSER_UNAVAILABLE");}
     }
     private String image()throws IOException {

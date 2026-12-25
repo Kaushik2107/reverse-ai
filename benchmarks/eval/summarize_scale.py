@@ -1,9 +1,13 @@
 """Summarize actual bounded source indexing benchmarks, preserving limitations."""
 import json
+import argparse
 from datetime import datetime
 from pathlib import Path
 
 root=Path(__file__).resolve().parents[2]
+parser=argparse.ArgumentParser()
+parser.add_argument('--output',default='benchmarks/results/scale-2026-12-25.json')
+arguments=parser.parse_args()
 sizes=[]
 for count in (1000,10000,50000):
     source=json.loads((root/f'.tools/scale-{count}.json').read_text(encoding='utf-8-sig'))
@@ -20,4 +24,4 @@ report={'timestamp':datetime.now().astimezone().isoformat(),'benchmarks':sizes,
                   'Same JVM/JIT for each size; compare incremental with the warm fresh reindex, not only the initial full run.',
                   'Java source indexing benchmark; not a 50k-file embedding or production retrieval/load benchmark.',
                   'Imports are statically resolved only where unique; impact depth four and returned paths bounded.']}
-(root/'benchmarks/results/scale-2026-12-25.json').write_text(json.dumps(report,indent=2)+'\n',encoding='utf-8')
+(root/arguments.output).write_text(json.dumps(report,indent=2)+'\n',encoding='utf-8')
